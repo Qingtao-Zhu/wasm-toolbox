@@ -1,0 +1,61 @@
+{
+  "ranAt": "2026-12-01T17:23:09.170Z",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "url": "http://127.0.0.1:8083/tools/graphviz/index.html",
+  "pageErrors": [],
+  "consoleErrors": [],
+  "externalRequests": [],
+  "checks": {
+    "engineReady": true,
+    "resultBoxHasSvg": true,
+    "svgElementCount": 1,
+    "svgDomTextSample": "\n\ndemo\n\n\ncluster_0\n\n阶段一\n\n\ncluster_1\n\n阶段二\n\n\n\na\n\n开始\n\n\n\nb\n\n处理\n\n\n\na->b\n\n\n\n\n\nc\n\n校验\n\n\n\nb->c\n\n\n进入下一阶段\n\n\n\nd\n\n完成\n\n\n\nc->d\n\n\n\n\n",
+    "chineseLabels": {
+      "阶段一": true,
+      "阶段二": true,
+      "开始": true,
+      "处理": true,
+      "校验": true,
+      "完成": true,
+      "进入下一阶段": true
+    },
+    "dotInputBytes": 374,
+    "svgOutputBytes": 3149,
+    "svgHead": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<!DOCTYPE svg PUBLIC \"-//",
+    "engineBadge": "Graphviz 16.1.0 · WASM 本地",
+    "download": {
+      "suggestedFilename": "graphviz-output.svg",
+      "bytes": 3149,
+      "hasSvgTag": true,
+      "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<!DOCTYPE svg PUBLIC \"-//"
+    },
+    "errorText": "解析错误：syntax error in line 1 near '}'",
+    "errorStateSvgEmpty": true,
+    "wasm": {
+      "bytes": 1004108,
+      "magicHex": "0061736d01000000",
+      "magicAscii": "\u0000asm"
+    },
+    "logs": [
+      "Graphviz WASM 初始化完成，版本 16.1.0",
+      "渲染成功：SVG 1306 字节",
+      "已填入样例 DOT（374 字节）。",
+      "警告：Warning: no hard-coded metrics for 'Microsoft YaHei'.  Falling back to 'Times' metrics | Warning: no value for width of non-ASCII character 229. Falling back to width of space character",
+      "渲染成功：SVG 3149 字节",
+      "已触发 SVG 下载。",
+      "渲染失败：解析错误：syntax error in line 1 near '}'"
+    ]
+  },
+  "summary": {
+    "dotInputBytes": 374,
+    "svgOutputBytes": 3149,
+    "chineseLabelsPassed": true,
+    "downloadBytes": 3149,
+    "errorText": "解析错误：syntax error in line 1 near '}'",
+    "pageErrorCount": 0,
+    "consoleErrorCount": 0,
+    "externalRequestCount": 0,
+    "wasmBytes": 1004108,
+    "wasmMagic": "0061736d01000000"
+  }
+}

@@ -11,3 +11,21 @@ samples/_sqlite_out.*
 .DS_Store
 Thumbs.db
 *.log
+
+# R2 运维产物：轮次调度脚本、模型/额度回传、余额快照、运维简报（不入库）
+result-round2.txt
+result-round2b.txt
+result-round2b2.txt
+result-bal.txt
+result-recovery.txt
+balances-before.txt
+run-round2.ps1
+run-round2b.ps1
+run-round2b2.ps1
+run-bal.ps1
+BRIEF-RECOVERY.md
+BRIEF-BAL.md
+push-v1.*
+
+# 例外：image-pro 的体积评估/跑批/final-checks 日志是「Canvas 降级理由」的证据，保留入库
+!tools/image-pro/*.log

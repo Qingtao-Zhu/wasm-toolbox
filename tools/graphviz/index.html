@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graphviz DOT → SVG · WASM Toolbox</title>
+  <meta name="description" content="浏览器本地 DOT 实时渲染 SVG，基于 @viz-js/viz（Graphviz WASM），文件不出浏览器。">
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
+    <nav class="nav"><a href="../../index.html">返回工具列表</a></nav>
+  </header>
+
+  <main class="container tool-page">
+    <div class="crumb"><a href="../../index.html">首页</a> / Graphviz DOT → SVG</div>
+    <div class="tool-head">
+      <div>
+        <h1>Graphviz DOT → SVG</h1>
+        <p>输入 DOT，实时渲染 SVG；解析错误带行号定位。Graphviz 引擎以 WASM 本地托管，输入不出浏览器。</p>
+      </div>
+      <span class="local-note" id="engine-badge">引擎加载中…</span>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2>DOT 编辑器</h2>
+        <label class="field">
+          <span>输入 DOT（输入后 300ms 自动渲染）</span>
+          <textarea id="dot-editor" rows="18" spellcheck="false" placeholder="digraph { a -> b }">digraph { a -> b }</textarea>
+        </label>
+        <div class="btn-row">
+          <button class="btn" id="sample-btn">填入样例</button>
+          <button class="btn secondary" id="clear-btn">清空</button>
+        </div>
+        <p class="hint">样例包含 subgraph cluster 与中文标签，可直接渲染与下载。</p>
+      </section>
+
+      <section class="panel">
+        <h2>渲染结果</h2>
+        <div class="result-box" id="result-box">
+          <div class="result-placeholder">等待渲染…</div>
+        </div>
+        <p class="hint" id="result-meta">尚无结果。</p>
+        <div class="btn-row">
+          <button class="btn secondary" id="download-btn" disabled>下载 SVG</button>
+        </div>
+        <div class="error" id="error-box" hidden></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>运行日志</h2>
+      <div class="log" id="log">日志：等待 Graphviz WASM 初始化…</div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

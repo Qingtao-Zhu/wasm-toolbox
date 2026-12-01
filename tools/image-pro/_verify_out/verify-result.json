@@ -1,0 +1,120 @@
+{
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "base": "http://127.0.0.1:8084",
+  "inputDiskBytes": {
+    "samplePng": 3802,
+    "sampleJpg": 21003
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "single": {
+    "status": "done:1/0",
+    "inputDiskBytes": 3802,
+    "inputSampleFileBytes": 9884,
+    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\single_out.webp",
+    "outputBytes": 7930,
+    "header": {
+      "first4": "RIFF",
+      "bytes8to11": "WEBP",
+      "riffOk": true,
+      "webpOk": true
+    },
+    "outputDims": {
+      "width": 380,
+      "height": 660
+    },
+    "expectedDims": {
+      "width": 380,
+      "height": 660
+    },
+    "dimsOk": true
+  },
+  "batch": {
+    "status": "done:2/0",
+    "inputFiles": [
+      {
+        "name": "sample.png",
+        "bytes": 3802
+      },
+      {
+        "name": "sample.jpg",
+        "bytes": 21003
+      }
+    ],
+    "successCount": 2,
+    "failCount": 0,
+    "items": [
+      {
+        "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\batch_1_out.webp",
+        "outputBytes": 7930,
+        "first4": "RIFF",
+        "bytes8to11": "WEBP",
+        "riffOk": true,
+        "webpOk": true,
+        "dims": {
+          "width": 380,
+          "height": 660
+        },
+        "dimsOk": true
+      },
+      {
+        "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\batch_2_out.webp",
+        "outputBytes": 9218,
+        "first4": "RIFF",
+        "bytes8to11": "WEBP",
+        "riffOk": true,
+        "webpOk": true,
+        "dims": {
+          "width": 380,
+          "height": 660
+        },
+        "dimsOk": true
+      }
+    ]
+  },
+  "cropRotate": {
+    "status": "done:1/0",
+    "params": {
+      "cropX": 40,
+      "cropY": 20,
+      "cropW": 300,
+      "cropH": 200,
+      "angle": 30,
+      "border": 5,
+      "format": "image/webp"
+    },
+    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\crop_rotate_out.webp",
+    "outputBytes": 4722,
+    "header": {
+      "first4": "RIFF",
+      "bytes8to11": "WEBP",
+      "riffOk": true,
+      "webpOk": true
+    },
+    "outputDims": {
+      "width": 370,
+      "height": 334
+    },
+    "expectedDims": {
+      "width": 370,
+      "height": 334
+    },
+    "dimsOk": true
+  },
+  "concurrency": {
+    "second": "already-running",
+    "results": 2,
+    "runBtnDisabled": false,
+    "status": "done:2/0"
+  },
+  "paramError": {
+    "status": "error",
+    "progressText": "参数错误：裁剪参数不能为负数（0%）",
+    "progressWidth": "0%",
+    "runBtnDisabled": false
+  },
+  "ok": true,
+  "pageErrorCount": 0,
+  "consoleErrorCount": 0
+}

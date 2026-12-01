@@ -11,7 +11,8 @@ const PORT = 8203;
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css', '.wasm': 'application/wasm'
+  '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.wasm': 'application/wasm',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json'
 };
 
 const server = http.createServer((req, res) => {
@@ -41,7 +42,14 @@ try {
     '/tools/ffmpeg/vendor/ffmpeg-core.js', '/tools/ffmpeg/vendor/ffmpeg-core.wasm',
     '/tools/image/index.html', '/tools/image/app.js',
     '/tools/sqlite/index.html', '/tools/sqlite/app.js',
-    '/tools/sqlite/vendor/sqlite3.js', '/tools/sqlite/vendor/sqlite-wasm.wasm'
+    '/tools/sqlite/vendor/sqlite3.js', '/tools/sqlite/vendor/sqlite-wasm.wasm',
+    '/tools/sqlite/sqlite-worker.mjs', '/tools/sqlite/serve-opfs.mjs',
+    '/tools/jq/index.html', '/tools/jq/app.js',
+    '/tools/jq/vendor/jq-wasm-browser.mjs', '/tools/jq/vendor/jq.wasm',
+    '/tools/graphviz/index.html', '/tools/graphviz/app.js',
+    '/tools/graphviz/vendor/viz.js', '/tools/graphviz/vendor/viz.wasm',
+    '/tools/image-pro/index.html', '/tools/image-pro/app.js',
+    '/tools/local-start/index.html', '/tools/local-start/preview.png'
   ];
   for (const url of resources) {
     const status = await page.evaluate(async (u) => (await fetch(u)).status, url);
@@ -62,7 +70,7 @@ try {
   console.log('console errors:', errors.length ? errors.join(' ; ') : 'none');
   const summary = {
     all200: failures.length === 0,
-    cards3: cards === 3,
+    cards7: cards === 7,
     privacy: (badge || '').includes('文件不出浏览器：所有处理都在本地完成'),
     noErrors: errors.length === 0
   };

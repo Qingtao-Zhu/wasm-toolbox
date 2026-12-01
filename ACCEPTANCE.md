@@ -41,3 +41,38 @@ python -m http.server 8080
 - SQLite 引擎：4 个 vendor 文件（wasm 879084 B）本地托管；页面 `locateFile` 指向本地 wasm；vendor 内的 http(s) 仅为 license/文档注释，非运行期依赖。
 - 图片工具：纯 Canvas，无 wasm、无 fetch/XHR/WebSocket。
 - 全站页面运行代码（index/app/html、三工具 index/app、ffmpeg vendor runtime）无 CDN 外链；`grep` 命中的 http(s) 全在 `node_modules/**`（开发依赖，不打包）、vendor 注释/license、验证脚本 localhost URL。
+
+---
+
+# 验收样例与真实结果（R2，第二轮新增）
+
+复跑时间：**2026-12-02 01:23 +08:00**（R2 收尾会话 fresh 复跑，非沿用主会话记录）。环境同 v1：本机 `D:\wasm-toolbox` + 本地静态服务器 + 真实 Chromium（`playwright-core` 驱动 `C:\Program Files\Google\Chrome\Application\chrome.exe`），全部脚本可复跑。
+
+## R2 验收结果
+
+| 工具 | 验证脚本 | 样例与操作 | 输出与判据 | 结果 |
+|---|---|---|---|---|
+| 站点外壳（7 卡） | `node samples/verify-site.mjs` | 静态服务器 8203 加载首页 + 全部页面/资源 | **31 个资源全部 HTTP 200**；卡片 **7** 张（ffmpeg / image / sqlite / jq / graphviz / image-pro / local-start）；隐私标语可见；控制台 0 错误 → `SUMMARY {"all200":true,"cards7":true,"privacy":true,"noErrors":true}` | ✅ 通过 |
+| jq 演练场 | `node tools/jq/verify-browser.mjs` | 样例 JSON **178 B** + 表达式 `.users[] \| {name, score: .score * 2}`；再改 `.users \| map(.score) \| add`；再故意缺 `}` | 输出 **83 B**，`JSON.parse` 通过 → `[{Alice,84},{Bob,38},{Carol,14}]`；下载 `jq-result.json` 83 B 同值；防抖结果 `68`；错误定位「**第 1 行，第 35 列**」+ stderr `syntax error, unexpected end of file, expecting '}'`；引擎 `jq-1.8.2`；`jq.wasm` **928,824 B** magic `00 61 73 6d 01 00 00 00`；console 0 / pageerror 0 | ✅ 通过 |
+| Graphviz | `node tools/graphviz/verify-browser.mjs` | DOT **374 B**（中文标签 + 2 个 subgraph cluster）；错误样例 `digraph { a -> }` | SVG **3,149 B**，下载 3,149 B（含 `<?xml …?>` + `<svg`）；7 个中文标签逐字命中（`chineseLabelsPassed:true`）；错误区「解析错误：syntax error in line 1 near '}'」；外部请求 **0**；`viz.wasm` **1,004,108 B** magic `0061736d01000000`；console 0 / pageerror 0 | ✅ 通过 |
+| 高级图片工具 | `node tools/image-pro/verify-browser.mjs` | `sample.png` 3,802 B 单张 → 90°+10px 边框+WebP；`sample.png`+`sample.jpg` 21,003 B 批量；crop(40,20,300,200)+30°+5px；负数裁剪 | 单张 **7,930 B**、批量 **7,930 B / 9,218 B**（成功 2 失败 0）、裁剪旋转 **4,722 B**；全部 `RIFF`+`WEBP` 头正确；解码尺寸 **380×660** / **370×334** 与期望一致；并发 `already-running`；负数裁剪「参数错误：裁剪参数不能为负数（0%）」；console 0 / pageerror 0 | ✅ 通过（Canvas 降级，理由见 PROGRESS R2.2 #10） |
+| SQLite OPFS 持久化 | `node tools/sqlite/verify-opfs-browser.mjs` | `serve-opfs.mjs`（8082，COOP/COEP）→ 建表 `opfs_probe` 插 3 行 → `page.reload()` → `SELECT COUNT(*)` | **刷新前 3 行 → 刷新后 3 行**，`persisted:true`；`storageMode:"opfs"`、`storageDetail:"/wasm-toolbox.sqlite3（VFS opfs，Worker 线程）"`；`COOP:same-origin`+`COEP:require-corp`；`crossOriginIsolated:true`；徽标「SQLite 3.54.1 · OPFS 持久库」前后一致；console 0 / pageerror 0 | ✅ 通过 |
+| 本地启动说明页 | `node tools/local-start/verify-page.mjs` | 页面 DOM 断言 + 全页截图 | `ok:true`：标题/favicon/共享样式/`.tool-page·.crumb·.tool-head·.local-note·.panel` 全齐；三块命令原文命中（file:// CORS 报错、`python -m http.server 8080`、`node tools/sqlite/serve-opfs.mjs`）；外链 0；截图 `preview.png` **172,547 B**；console 0 | ✅ 通过 |
+
+## R2 离线与隐私核对
+
+- **无新增 CDN**：jq（`jq.wasm` 928,824 B + glue）、Graphviz（`viz.js` 1,188,719 B + `viz.wasm` 1,004,108 B）全部本地 vendor 托管；image-pro 为纯 Canvas（无 wasm、无网络 API）；local-start 为纯静态说明页（外链 0）。
+- **可量化核验**：Graphviz 验收脚本统计页面全部请求，非 `127.0.0.1:8083` / `data:` / `blob:` 的请求数 = **0**；image-pro 验收 `httpErrors: []`、console 0。
+- **OPFS 数据位置**：仅存于浏览器当前 Origin 的 OPFS（`/wasm-toolbox.sqlite3`），不出本机、不上传；清理浏览器站点数据即清除。
+
+## R2 复跑命令
+
+```powershell
+cd /d D:\wasm-toolbox
+node samples/verify-site.mjs
+node tools/jq/verify-browser.mjs
+node tools/graphviz/verify-browser.mjs
+node tools/image-pro/verify-browser.mjs
+node tools/sqlite/verify-opfs-browser.mjs
+node tools/local-start/verify-page.mjs
+```

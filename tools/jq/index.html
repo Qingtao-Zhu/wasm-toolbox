@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jq Playground · WASM Toolbox</title>
+  <meta name="description" content="浏览器本地 jq 演练场：JSON + jq 表达式实时求值，结果高亮、错误定位、下载导出，全程 wasm 本地处理。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <style>
+    /* jq 页局部补充样式：沿用 v1 变量与类名，不引外部资源 */
+    .jq-pane textarea { min-height: 260px; }
+    #jq-filter { min-height: 46px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .jq-result { margin: 0; padding: 14px 16px; overflow: auto; font-size: 13px; line-height: 1.55; white-space: pre; min-height: 120px; }
+    .jq-result code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .tok-key { color: #93c5fd; }
+    .tok-str { color: #a7f3d0; }
+    .tok-num { color: #fbbf24; }
+    .tok-bool { color: #f472b6; }
+    .tok-null { color: #94a3b8; }
+    .tok-punc { color: #cbd5e1; }
+    .jq-error-box { margin-top: 12px; padding: 10px 12px; border: 1px solid #f8717166; border-radius: 8px; background: #f871710f; font-size: 13px; display: none; }
+    .jq-error-box.show { display: block; }
+    .jq-error-loc { font-weight: 700; color: #fca5a5; }
+    .jq-error-msg { color: #fecaca; white-space: pre-wrap; word-break: break-word; }
+    .jq-status { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
+    <nav class="nav"><a href="../../index.html">返回工具列表</a></nav>
+  </header>
+
+  <main class="container tool-page">
+    <div class="crumb"><a href="../../index.html">首页</a> / jq Playground</div>
+    <div class="tool-head">
+      <div>
+        <h1>jq Playground</h1>
+        <p>本地 jq-1.8.2（WebAssembly）实时求值：写 JSON、写表达式，立即看结果。输入与结果都留在本机浏览器。</p>
+      </div>
+      <span class="local-note" id="engine-badge">引擎加载中…</span>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel jq-pane">
+        <h2>JSON 输入</h2>
+        <label class="field">
+          <span>粘贴或输入 JSON 文本（本地解析，非法 JSON 会在下方提示）</span>
+          <textarea id="json-input" rows="12" spellcheck="false"></textarea>
+        </label>
+        <label class="field">
+          <span>jq 表达式（输入后 300ms 自动求值；错误会标出行/列与原文位置）</span>
+          <input type="text" id="jq-filter" value="." spellcheck="false" autocomplete="off">
+        </label>
+        <div class="btn-row">
+          <button class="btn" id="sample-btn">填入样例</button>
+          <button class="btn secondary" id="clear-btn">清空</button>
+        </div>
+        <p class="hint">样例表达式：<code>.users[] | {name, score: .score * 2}</code>。支持常规 jq 过滤器、管道、对象构造、算术与内建函数。</p>
+      </section>
+
+      <section class="panel">
+        <h2>结果</h2>
+        <div class="jq-status" id="result-meta">等待输入…</div>
+        <div class="result-box">
+          <pre class="jq-result" id="result-box"><code class="result-placeholder">结果会显示在这里。</code></pre>
+        </div>
+        <div class="jq-error-box" id="error-box" role="alert">
+          <div class="jq-error-loc error" id="error-loc"></div>
+          <div class="jq-error-msg error" id="error-msg"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="download-btn" disabled>下载结果 (.json)</button>
+        </div>
+        <p class="hint">下载内容为 jq 原始输出的第一个结果（或全部结果的 JSON 数组），UTF-8 编码。</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>运行日志</h2>
+      <div class="log" id="log">日志：等待本地 jq.wasm 初始化…</div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

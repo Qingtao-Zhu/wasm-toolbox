@@ -2,6 +2,8 @@
 
 浏览器端本地工具箱：把经典命令行引擎用 WebAssembly 搬进浏览器。文件全程留在本机浏览器处理，不上传服务器。
 
+> 当前进度：v1（ffmpeg / 图片转换 / SQLite）已完成；R2（jq / Graphviz / 高级图片 / OPFS / 启动说明页）见 `PROGRESS.md` 的 R2 章节与 `ACCEPTANCE.md` 的 R2 章节。
+
 ## 打开方式（推荐）
 
 项目用了 ES Modules 与本地 wasm，必须通过 HTTP 静态服务器打开（`file://` 会被浏览器的模块 / CORS 策略拦住）：
@@ -28,7 +30,11 @@ D:\wasm-toolbox\
    ├─ registry.js          工具注册表：TOOLS 数组，一个工具一条
    ├─ ffmpeg\index.html    FFmpeg 视频工具（ffmpeg.wasm）
    ├─ image\index.html     图片压缩与格式转换（Canvas）
-   └─ sqlite\index.html    SQLite Playground（sqlite-wasm）
+   ├─ sqlite\index.html    SQLite Playground（sqlite-wasm，OPFS 持久化可选）
+   ├─ jq\index.html        jq 演练场（jq.wasm，实时求值）
+   ├─ graphviz\index.html  Graphviz 画图（viz.js wasm，DOT → SVG）
+   ├─ image-pro\index.html 高级图片工具（裁剪/旋转/边框/格式互转/批量）
+   └─ local-start\index.html 本地一键启动说明页
 ```
 
 每个工具页固定引用 `../../assets/styles.css`（从 `tools/<id>/index.html` 回退两级到项目根）。

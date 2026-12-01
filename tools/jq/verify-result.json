@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "page": "http://127.0.0.1:8081/tools/jq/index.html",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "inputBytes": 178,
+  "outputBytes": 83,
+  "outputPreview": "[\n  {\n    \"name\": \"Alice\",\n    \"score\": 84\n  },\n  {\n    \"name\": \"Bob\",\n    \"score\": 38\n  },\n  {\n    \"name\": \"Carol\",\n    \"score\": 14\n  }\n]",
+  "jsonParse": true,
+  "fields": [
+    {
+      "name": "Alice",
+      "score": 84
+    },
+    {
+      "name": "Bob",
+      "score": 38
+    },
+    {
+      "name": "Carol",
+      "score": 14
+    }
+  ],
+  "errorLocation": "第 1 行，第 35 列",
+  "errorVisible": true,
+  "downloadBytes": 83,
+  "downloadJsonParse": true,
+  "downloadFields": [
+    {
+      "name": "Alice",
+      "score": 84
+    },
+    {
+      "name": "Bob",
+      "score": 38
+    },
+    {
+      "name": "Carol",
+      "score": 14
+    }
+  ],
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "wasmBytes": 928824,
+  "wasmMagic": "00 61 73 6d 01 00 00 00",
+  "engineBadge": "本地引擎 jq jq-1.8.2",
+  "rawStderrSample": "syntax error, unexpected end of file, expecting '}' at <top-level>\n    .users[] | {name, score: .score * 2\n                                       ^",
+  "steps": [
+    {
+      "name": "静态服务器",
+      "detail": "127.0.0.1:8081 已启动，根目录 D:\\wasm-toolbox"
+    },
+    {
+      "name": "引擎加载",
+      "detail": "本地引擎 jq jq-1.8.2"
+    },
+    {
+      "name": "样例求值",
+      "detail": "表达式=.users[] | {name, score: .score * 2}；输出=[{\"name\":\"Alice\",\"score\":84},{\"name\":\"Bob\",\"score\":38},{\"name\":\"Carol\",\"score\":14}]"
+    },
+    {
+      "name": "实时防抖",
+      "detail": "改表达式后自动求值，map/add 结果 68（42+19+7）"
+    },
+    {
+      "name": "下载",
+      "detail": "jq-result.json 83 字节，JSON.parse 通过，字段=[{\"name\":\"Alice\",\"score\":84},{\"name\":\"Bob\",\"score\":38},{\"name\":\"Carol\",\"score\":14}]"
+    },
+    {
+      "name": "错误定位",
+      "detail": "第 1 行，第 35 列；syntax error, unexpected end of file, expecting '}' at <top-level>"
+    },
+    {
+      "name": "wasm 本地文件",
+      "detail": "928824 字节，magic=00 61 73 6d 01 00 00 00"
+    }
+  ]
+}

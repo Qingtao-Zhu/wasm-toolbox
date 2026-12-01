@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SQLite Playground · WASM Toolbox</title>
   <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/styles.css">
 </head>
 <body>
   <header class="topbar">
@@ -18,7 +18,7 @@
     <div class="tool-head">
       <div>
         <h1>SQLite Playground</h1>
-        <p>浏览器内存数据库：写 SQL、建表查询、导入 CSV、导出 CSV / JSON，全程本地处理。</p>
+        <p>浏览器端 SQLite：OPFS 模式刷新后数据仍在；普通模式为内存库。写 SQL、建表查询、导入 CSV、导出 CSV / JSON，全程本地处理。</p>
       </div>
       <span class="local-note" id="engine-badge">引擎加载中…</span>
     </div>
@@ -38,7 +38,7 @@ SELECT id, name, score FROM people ORDER BY score DESC;</textarea>
           <button class="btn" id="run-btn" disabled>运行 SQL</button>
           <button class="btn secondary" id="reset-btn" disabled>重置数据库</button>
         </div>
-        <p class="hint">数据库为浏览器内存库（:memory:）：刷新页面即清空。建表 / 插入 / 查询都在这里完成。</p>
+        <p class="hint" id="storage-hint">正在检测存储模式…</p>
       </section>
 
       <section class="panel">

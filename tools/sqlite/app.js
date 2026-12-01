@@ -1,8 +1,10 @@
-import sqlite3InitModule from './vendor/sqlite3.js';
-
+// SQLite Playground 主线程 UI。
+// 引擎与 OPFS VFS 全部在 sqlite-worker.mjs（Worker 线程）初始化：经典 opfs VFS 依赖 Atomics.wait，
+// 主线程无法使用；Worker 里 sqlite3.oo1.OpfsDb 才会被注册。UI 通过一条基于 message id 的 Promise RPC 调用 Worker。
 const $ = (id) => document.getElementById(id);
 const els = {
   badge: $('engine-badge'),
+  storageHint: $('storage-hint'),
   editor: $('sql-editor'),
   run: $('run-btn'),
   reset: $('reset-btn'),
@@ -23,10 +25,76 @@ const els = {
   exportJson: $('export-json')
 };
 
-let db = null;
-let sqlite3 = null;
+let storageMode = 'initializing';
+let storageDetail = '';
+let sqliteVersion = '';
+let vfsList = [];
 let lastResult = { columns: [], rows: [] };
 let selectedFile = null;
+
+/**
+ * 能力检测：主线程只能看到 crossOriginIsolated / SharedArrayBuffer / OPFS 句柄容器，
+ * FileSystemSyncAccessHandle 只在 Worker 上下文暴露，因此主线程布尔值恒 false 属正常，不能据此判死。
+ * 真实可用性以 Worker 中 sqlite3.oo1.OpfsDb 是否注册成功为准。
+ */
+function detectCapabilities() {
+  const caps = {
+    crossOriginIsolated: !!globalThis.crossOriginIsolated,
+    sharedArrayBuffer: typeof globalThis.SharedArrayBuffer === 'function',
+    storageManager: !!navigator.storage?.getDirectory,
+    fileSystemHandle: !!(globalThis.FileSystemHandle && globalThis.FileSystemDirectoryHandle),
+    worker: typeof globalThis.Worker === 'function',
+    syncAccessHandleMainThread: !!(globalThis.FileSystemFileHandle?.prototype?.createSyncAccessHandle),
+    opfs: false,
+    opfsVfs: false
+  };
+  caps.opfs = caps.storageManager && caps.fileSystemHandle && caps.worker;
+  caps.opfsVfs = caps.opfs && caps.crossOriginIsolated && caps.sharedArrayBuffer;
+  return caps;
+}
+
+const caps = detectCapabilities();
+globalThis.__sqliteOpfsCaps = caps;
+globalThis.__sqliteStorageMode = () => storageMode;
+
+// ---------- Worker RPC ----------
+const worker = new Worker('./sqlite-worker.mjs', { type: 'module' });
+const pending = new Map();
+let nextId = 1;
+worker.onmessage = (e) => {
+  const msg = e.data || {};
+  if (msg.type === 'progress') {
+    if (typeof msg.done === 'number' && typeof msg.total === 'number') {
+      setProgress(45 + Math.round((msg.done / msg.total) * 45), `导入中：${msg.done}/${msg.total} 行`);
+    }
+    return;
+  }
+  const p = pending.get(msg.id);
+  if (!p) return;
+  pending.delete(msg.id);
+  if (msg.ok) p.resolve(msg.result);
+  else p.reject(new Error(msg.error || 'worker error'));
+};
+worker.onerror = (e) => {
+  log(`WORKER ERROR: ${e.message || e}`);
+};
+worker.onmessageerror = (e) => {
+  log(`WORKER MESSAGE ERROR: ${e}`);
+};
+
+function rpc(type, args = {}) {
+  return new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    worker.postMessage({ id, type, args });
+    setTimeout(() => {
+      if (pending.has(id)) {
+        pending.delete(id);
+        reject(new Error(`Worker RPC timeout: ${type}`));
+      }
+    }, 120000);
+  });
+}
 
 function setProgress(pct, text) {
   els.progressBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
@@ -42,7 +110,7 @@ function log(message) {
 
 function setBusy(busy, text) {
   [els.run, els.reset, els.import, els.exportCsv, els.exportJson].forEach((b) => {
-    b.disabled = busy || !db || (b === els.exportCsv || b === els.exportJson ? !lastResult.rows.length : false);
+    b.disabled = busy || storageMode === 'initializing' || (b === els.exportCsv || b === els.exportJson ? !lastResult.rows.length : false);
   });
   if (text) setProgress(busy ? 35 : 100, text);
 }
@@ -231,21 +299,42 @@ async function yieldUI() {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+function setStorageMode(mode, detail) {
+  storageMode = mode;
+  storageDetail = detail || '';
+  globalThis.__sqliteStorageDetail = storageDetail;
+  const versionText = sqliteVersion ? `SQLite ${sqliteVersion}` : 'SQLite';
+  if (mode === 'opfs') {
+    els.badge.textContent = `${versionText} · OPFS 持久库`;
+    els.badge.classList.remove('error');
+    els.storageHint.textContent = `持久模式：数据库保存在浏览器 OPFS（${detail}）；刷新页面后数据仍在。`;
+    els.storageHint.classList.remove('error');
+  } else if (mode === 'memory') {
+    els.badge.textContent = `${versionText} · 内存库`;
+    els.badge.classList.remove('error');
+    els.storageHint.textContent = '当前服务器未启用 COOP/COEP，OPFS 不可用，数据仅存内存。要用持久库请以 node tools/sqlite/serve-opfs.mjs 启动并访问 http://localhost:8082/。';
+    els.storageHint.classList.remove('error');
+  } else {
+    els.badge.textContent = `${versionText} · 降级内存库`;
+    els.badge.classList.remove('error');
+    els.storageHint.textContent = `OPFS 初始化失败，已降级为内存库：${detail}`;
+    els.storageHint.classList.add('error');
+  }
+}
+
 async function init() {
   try {
-    setProgress(8, '加载本地 SQLite WASM 引擎…');
-    log('加载 ./vendor/sqlite3.js 与 ./vendor/sqlite-wasm.wasm');
-    sqlite3 = await sqlite3InitModule({
-      locateFile: () => './vendor/sqlite-wasm.wasm'
-    });
-    setProgress(55, `SQLite ${sqlite3.version.libVersion} 已加载，创建内存数据库…`);
-    db = new sqlite3.oo1.DB(':memory:');
-    log(`SQLite ${sqlite3.version.libVersion} 初始化完成；数据库 = :memory:`);
-    els.badge.textContent = `本地引擎 SQLite ${sqlite3.version.libVersion}`;
-    setProgress(100, '就绪：可运行 SQL 或导入 CSV');
-    setBusy(false, '就绪：可运行 SQL 或导入 CSV');
-    els.run.disabled = false;
-    els.reset.disabled = false;
+    setProgress(8, '加载本地 SQLite WASM 引擎（Worker 线程）…');
+    log('Worker 加载 ./vendor/sqlite3.js 与 ./vendor/sqlite-wasm.wasm');
+    const info = await rpc('init');
+    sqliteVersion = info.version;
+    vfsList = info.vfsList || [];
+    setProgress(55, `SQLite ${sqliteVersion} 已加载，VFS: ${vfsList.join(', ')}`);
+    log(`能力检测：${JSON.stringify(caps)}`);
+    log(`Worker 存储初始化：mode=${info.storageMode}; detail=${info.storageDetail}; vfs=${vfsList.join(',')}`);
+    setStorageMode(info.storageMode, info.storageDetail);
+    setProgress(100, `就绪：${info.storageMode === 'opfs' ? 'OPFS 持久库' : '内存库'}`);
+    setBusy(false, `就绪：${info.storageMode === 'opfs' ? 'OPFS 持久库' : '内存库'}`);
     els.import.disabled = !selectedFile;
     els.exportCsv.disabled = true;
     els.exportJson.disabled = true;
@@ -258,8 +347,8 @@ async function init() {
   }
 }
 
-function runSQL() {
-  if (!db) return;
+async function runSQL() {
+  if (storageMode === 'initializing') return;
   const sql = els.editor.value.trim();
   if (!sql) {
     setProgress(100, 'SQL 编辑器为空。');
@@ -267,20 +356,10 @@ function runSQL() {
   }
   setBusy(true, '执行 SQL…');
   try {
-    const columns = [];
-    const rows = [];
-    const saved = [];
-    db.exec({
-      sql,
-      rowMode: 'array',
-      resultRows: rows,
-      columnNames: columns,
-      saveSql: saved,
-      returnValue: 'this'
-    });
-    renderResult(columns, rows, `${saved.length} 条语句已执行；${rows.length} 行 × ${columns.length} 列（取第一个结果集）`);
-    log(`SQL 执行成功：${saved.length} 条语句，返回 ${rows.length} 行。`);
-    setProgress(100, `SQL 执行完成：${saved.length} 条语句，${rows.length} 行结果`);
+    const result = await rpc('exec', { sql });
+    renderResult(result.columns, result.rows, `${result.savedCount} 条语句已执行；${result.rows.length} 行 × ${result.columns.length} 列（取第一个结果集）`);
+    log(`SQL 执行成功：${result.savedCount} 条语句，返回 ${result.rows.length} 行。`);
+    setProgress(100, `SQL 执行完成：${result.savedCount} 条语句，${result.rows.length} 行结果`);
   } catch (err) {
     log(`SQL ERROR: ${err?.message || err}`);
     setProgress(100, `SQL 执行失败：${err?.message || err}`);
@@ -290,15 +369,15 @@ function runSQL() {
   }
 }
 
-function resetDatabase() {
-  if (!db) return;
+async function resetDatabase() {
+  if (storageMode === 'initializing') return;
+  setBusy(true, '重置数据库…');
   try {
-    db.close();
-    db = new sqlite3.oo1.DB(':memory:');
+    const r = await rpc('reset');
     lastResult = { columns: [], rows: [] };
-    renderResult([], [], '数据库已重置为空的内存库。');
-    log('数据库已重置。');
-    setProgress(100, '数据库已重置为空的内存库');
+    renderResult([], [], r.mode === 'opfs' ? '数据库已重置（OPFS 持久库中的示例表已删除）。' : '数据库已重置为空的内存库。');
+    log(`数据库已重置（${r.mode === 'opfs' ? 'OPFS 持久库' : '内存库'}）。`);
+    setProgress(100, `数据库已重置（${r.mode === 'opfs' ? 'OPFS 持久库' : '内存库'}）`);
   } catch (err) {
     log(`RESET ERROR: ${err?.message || err}`);
   } finally {
@@ -310,12 +389,12 @@ function selectFile(file) {
   if (!file) return;
   selectedFile = file;
   els.fileMeta.textContent = `已选择：${file.name}（${(file.size / 1024).toFixed(1)} KiB）`;
-  if (db) els.import.disabled = false;
+  if (storageMode !== 'initializing') els.import.disabled = false;
   log(`已选择 CSV 文件：${file.name}`);
 }
 
 async function importCSV() {
-  if (!db || !selectedFile) return;
+  if (!selectedFile || storageMode === 'initializing') return;
   setBusy(true, '读取 CSV 文件…');
   try {
     const delimiter = els.delimiter.value;
@@ -343,54 +422,28 @@ async function importCSV() {
     const placeholders = columns.map(() => '?').join(', ');
 
     setProgress(45, `创建表 ${rawTable}…`);
-    db.exec('BEGIN');
-    try {
-      db.exec(`DROP TABLE IF EXISTS ${table}`);
-      db.exec(`CREATE TABLE ${table} (${colSQL})`);
-      const stmt = db.prepare(`INSERT INTO ${table} (${insertCols}) VALUES (${placeholders})`);
-      try {
-        let skipped = 0;
-        for (let i = 0; i < bodyRows.length; i++) {
-          const source = bodyRows[i];
-          if (source.length === 1 && source[0] === '') {
-            skipped++;
-            continue;
-          }
-          const values = columns.map((_, c) => {
-            const v = source[c] ?? '';
-            return nullEmpty && v === '' ? null : v;
-          });
-          stmt.bind(values);
-          stmt.stepReset();
-          if (i % 500 === 0) {
-            setProgress(45 + Math.round((i / bodyRows.length) * 45), `导入中：${i}/${bodyRows.length} 行`);
-            await yieldUI();
-          }
-        }
-        if (skipped) log(`跳过 ${skipped} 个空行。`);
-      } finally {
-        stmt.finalize();
-      }
-      db.exec('COMMIT');
-    } catch (err) {
-      try { db.exec('ROLLBACK'); } catch {}
-      throw err;
-    }
+    await rpc('exec', { sql: `DROP TABLE IF EXISTS ${table}` });
+    await rpc('exec', { sql: `CREATE TABLE ${table} (${colSQL})` });
+
+    const paramsList = bodyRows
+      .filter((source) => !(source.length === 1 && source[0] === ''))
+      .map((source) => columns.map((_, c) => {
+        const v = source[c] ?? '';
+        return nullEmpty && v === '' ? null : v;
+      }));
+
+    const insertResult = await rpc('execParamBatch', {
+      sql: `INSERT INTO ${table} (${insertCols}) VALUES (${placeholders})`,
+      paramsList,
+      progressEvery: 500
+    });
 
     const query = `SELECT * FROM ${table} LIMIT 100;`;
     els.editor.value = query;
-    const previewColumns = [];
-    const previewRows = [];
-    db.exec({
-      sql: `SELECT * FROM ${table}`,
-      rowMode: 'array',
-      columnNames: previewColumns,
-      resultRows: previewRows,
-      returnValue: 'this'
-    });
-    log(`导入成功：表 ${rawTable}，${bodyRows.length} 行，${colCount} 列。`);
-    setProgress(100, `导入完成：${rawTable}（${bodyRows.length} 行 × ${colCount} 列）`);
-    renderResult(previewColumns, previewRows, `导入完成：${rawTable}（${bodyRows.length} 行 × ${colCount} 列），编辑器已填入查询：${query}`);
+    const preview = await rpc('exec', { sql: `SELECT * FROM ${table}` });
+    log(`导入成功：表 ${rawTable}，${insertResult.count} 行，${colCount} 列。`);
+    setProgress(100, `导入完成：${rawTable}（${insertResult.count} 行 × ${colCount} 列）`);
+    renderResult(preview.columns, preview.rows, `导入完成：${rawTable}（${insertResult.count} 行 × ${colCount} 列），编辑器已填入查询：${query}`);
   } catch (err) {
     log(`IMPORT ERROR: ${err?.message || err}`);
     setProgress(100, `导入失败：${err?.message || err}`);
