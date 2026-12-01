@@ -171,5 +171,9 @@
 
 ## R2.6 提交记录
 
-（提交在文档写完之后执行；hash 见下方补记行。）
+- 本地 main 分支提交：**`36f1a4d feat: WASM Toolbox R2 - jq/graphviz/image-pro/local-start + sqlite OPFS`**（48 文件，+6911 / −109）。
+- 含：`tools/jq/**`、`tools/graphviz/**`、`tools/image-pro/**`、`tools/local-start/**`、`tools/sqlite/**`（OPFS：`sqlite-worker.mjs` + `serve-opfs.mjs` + `verify-opfs-browser.mjs`）、`tools/registry.js`（3→7 卡）、`index.html`、`README.md`、`samples/verify-site.mjs`（17→31 资源）、`PROGRESS.md`、`ACCEPTANCE.md`、`.gitignore`、`BRIEF-R2.md`、`BRIEF-R2B.md`。
+- **无 remote、未 push**；`result-round1.txt` 是 v1 已跟踪文件，本轮未纳入本次提交（工作区仍保留其本地改动）。
+- 运维产物（`result-round2*.txt`、`result-bal.txt`、`balances-before.txt`、`run-round2*.ps1`、`run-bal.ps1`、`BRIEF-RECOVERY.md`、`BRIEF-BAL.md`、`push-v1.*`）已加入 `.gitignore`，不入库；`tools/image-pro/*.log` 用例外保留为降级证据。
+- 换行 LF→CRLF 警告是 Windows git 的归一化提示，不影响内容。
 
