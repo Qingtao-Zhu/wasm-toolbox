@@ -80,5 +80,5 @@
 
 - 本轮未发生模型额度耗尽、报错中断或用户叫停；四个分智能体与两轮交叉审阅均正常完成。
 - 验证脚本调试中出现过 3 次可恢复的小问题（验收脚本 DOM id 猜错、`.wasm` 用 `goto` 触发下载、`about:blank` 上相对 fetch 无基准 URL），均由 Lead 就地修正脚本后复跑通过，不影响交付物。
-- 里程碑提交：`git add -A && git commit -m "feat: WASM Toolbox v1 — local ffmpeg/image/sqlite tools with registry shell"`，仅本地 main 分支，未添加 remote、未推送。
+- 里程碑提交：本地 main 分支 `11906bb feat: WASM Toolbox v1 - local ffmpeg/image/sqlite tools with registry shell`（45 文件，39105 行），无 remote、未推送。LF→CRLF 警告是 Windows git 的换行归一化提示，不影响内容。
 
