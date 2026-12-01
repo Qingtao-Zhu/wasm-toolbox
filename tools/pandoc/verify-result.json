@@ -1,0 +1,66 @@
+{
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "base": "http://127.0.0.1:8210",
+  "engine": "marked+docx+turndown (vendor/vendor.js)",
+  "sampleMdBytes": 461,
+  "sampleHtmlBytes": 411,
+  "md2html": {
+    "status": "done:md2html",
+    "inputBytes": 461,
+    "outputBytes": 748,
+    "assertions": {
+      "h1": true,
+      "h2": true,
+      "table": true,
+      "pre": true,
+      "code": true,
+      "li": true,
+      "bold": true,
+      "keyText": true,
+      "link": true
+    },
+    "ok": true
+  },
+  "md2docx": {
+    "status": "done:md2docx",
+    "inputBytes": 461,
+    "outputBytes": 10408,
+    "fileBytes": 10408,
+    "pkHeaderOk": true,
+    "sizeOver500": true,
+    "zipHasDocumentXml": true,
+    "documentXmlKeyText": {
+      "title": true,
+      "h2": true,
+      "table1": true,
+      "table2": true,
+      "listItem": true,
+      "code": true
+    },
+    "outputPath": "D:\\wasm-toolbox\\tools\\pandoc\\_verify_out\\converted.docx",
+    "ok": true
+  },
+  "html2md": {
+    "status": "done:html2md",
+    "inputBytes": 411,
+    "outputBytes": 209,
+    "assertions": {
+      "heading": true,
+      "bold": true,
+      "tablePipe": true,
+      "tableData": true,
+      "fence": true,
+      "codeContent": true,
+      "listItem": true,
+      "noResidualTags": true
+    },
+    "ok": true
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "ok": true,
+  "pageErrorCount": 0,
+  "consoleErrorCount": 0,
+  "httpErrorCount": 0
+}

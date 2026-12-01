@@ -1,0 +1,129 @@
+{
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "port": 8213,
+  "base": "http://127.0.0.1:8213",
+  "inputDiskBytes": {
+    "samplePng": 3802,
+    "sampleJpg": 21003
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "engineInit": {
+    "engine": "magick",
+    "magickReady": true,
+    "badgeText": "ImageMagick (wasm)",
+    "badgeEngine": "magick",
+    "bodyEngine": "magick"
+  },
+  "singleMagick": {
+    "status": "done:1/0",
+    "engine": "magick",
+    "inputDiskBytes": 3802,
+    "inputSampleFileBytes": 9884,
+    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\single_magick_out.webp",
+    "outputBytes": 7438,
+    "header": {
+      "first4": "RIFF",
+      "bytes8to11": "WEBP",
+      "riffOk": true,
+      "webpOk": true
+    },
+    "outputDims": {
+      "width": 380,
+      "height": 660
+    },
+    "expectedDims": {
+      "width": 380,
+      "height": 660
+    },
+    "dimsOk": true
+  },
+  "imGray": {
+    "status": "done:1/0",
+    "capability": "grayscale (PixelIntensityMethod.Brightness)",
+    "baselineGrayRatio": 0.07802631578947368,
+    "outputGrayRatio": 1,
+    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\gray_out.webp",
+    "outputBytes": 4224,
+    "dims": {
+      "width": 380,
+      "height": 660
+    },
+    "dimsOk": true,
+    "pass": true
+  },
+  "batchAndFailure": {
+    "status": "done:2/0",
+    "engine": "magick",
+    "inputFiles": [
+      {
+        "name": "sample.png",
+        "bytes": 3802
+      },
+      {
+        "name": "sample.jpg",
+        "bytes": 21003
+      }
+    ],
+    "successCount": 2,
+    "failCount": 0,
+    "items": [
+      {
+        "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\batch_1_magick_out.webp",
+        "outputBytes": 7438,
+        "first4": "RIFF",
+        "bytes8to11": "WEBP",
+        "riffOk": true,
+        "webpOk": true,
+        "dims": {
+          "width": 380,
+          "height": 660
+        },
+        "dimsOk": true
+      },
+      {
+        "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\batch_2_magick_out.webp",
+        "outputBytes": 8750,
+        "first4": "RIFF",
+        "bytes8to11": "WEBP",
+        "riffOk": true,
+        "webpOk": true,
+        "dims": {
+          "width": 380,
+          "height": 660
+        },
+        "dimsOk": true
+      }
+    ],
+    "paramError": {
+      "status": "error",
+      "progressText": "参数错误：裁剪参数不能为负数（0%）",
+      "runBtnDisabled": false,
+      "badgeText": "ImageMagick (wasm)",
+      "badgeEngine": "magick"
+    }
+  },
+  "forceFallback": {
+    "engine": "canvas",
+    "badgeText": "Canvas 回退",
+    "badgeEngine": "canvas",
+    "bodyEngine": "canvas"
+  },
+  "fallbackSingle": {
+    "status": "done:2/0",
+    "engine": "canvas",
+    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\fallback_canvas_out.webp",
+    "outputBytes": 7930,
+    "dims": {
+      "width": 380,
+      "height": 660
+    },
+    "dimsOk": true,
+    "logHasCanvasTag": true
+  },
+  "ok": true,
+  "pageErrorCount": 0,
+  "consoleErrorCount": 0,
+  "httpErrorCount": 0
+}

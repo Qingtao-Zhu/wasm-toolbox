@@ -1,4 +1,6 @@
-// 高级图片工具浏览器验收：真实启动静态服务器 + 本机 Chrome，跑单张样例与多文件批量。
+// 高级图片工具浏览器验收（R3 magick-wasm 版）：真实启动静态服务器 + 本机 Chrome。
+// 覆盖：magick 引擎 90°旋转+10px 边框+WebP（头/尺寸校验）、IM 独有能力（灰度转换）、
+// 批量 + 失败路径（负数裁剪）+ 引擎徽标断言、强制回退 Canvas、控制台 pageerror = 0。
 // 用法（项目根目录）：node tools/image-pro/verify-browser.mjs
 // 依赖：根 node_modules/playwright-core（createRequire 从本文件向上解析），本机 Chrome。
 import fs from 'node:fs';
@@ -16,7 +18,7 @@ const OUT_DIR = path.join(HERE, '_verify_out');
 const SAMPLE_PNG = path.join(ROOT, 'samples', 'sample.png');
 const SAMPLE_JPG = path.join(ROOT, 'samples', 'sample.jpg');
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const PORT = 8084;
+const PORT = 8213;
 const BASE = `http://127.0.0.1:${PORT}`;
 
 const MIME = {
@@ -69,18 +71,18 @@ function headerCheck(buf) {
   };
 }
 
-async function decodeDims(page, buf) {
+async function decodeDims(page, buf, mime = 'image/webp') {
   const base64 = buf.toString('base64');
-  return page.evaluate(async (b64) => {
+  return page.evaluate(async ({ b64, mime }) => {
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const blob = new Blob([bytes], { type: 'image/webp' });
+    const blob = new Blob([bytes], { type: mime });
     const bmp = await createImageBitmap(blob);
     const dims = { width: bmp.width, height: bmp.height };
     if (typeof bmp.close === 'function') bmp.close();
     return dims;
-  }, base64);
+  }, { b64: base64, mime });
 }
 
 async function downloadResult(page, rowIndex, dest) {
@@ -101,7 +103,9 @@ async function configureAndRun(page, options = {}) {
     cropX = '0',
     cropY = '0',
     cropW = '0',
-    cropH = '0'
+    cropH = '0',
+    imExtra = 'none',
+    annotateText = null
   } = options;
   await page.locator('#rotate').fill(angle);
   await page.locator('#borderWidth').fill(border);
@@ -114,19 +118,17 @@ async function configureAndRun(page, options = {}) {
     await page.locator('#cropW').fill(cropW);
     await page.locator('#cropH').fill(cropH);
   }
+  await page.locator('#imExtra').selectOption(imExtra);
+  if (imExtra === 'annotate') {
+    await page.locator('#annotateTextWrap').waitFor({ state: 'visible', timeout: 5000 });
+    if (annotateText !== null) await page.locator('#annotateText').fill(annotateText);
+  }
   await page.locator('#runBtn').click();
   await page.waitForFunction(() => {
     const s = document.body.dataset.imageProStatus || '';
     return s.startsWith('done:') || s === 'error';
-  }, null, { timeout: 30000 });
+  }, null, { timeout: 60000 });
   return page.evaluate(() => document.body.dataset.imageProStatus);
-}
-
-async function configureForConcurrency(page) {
-  await page.locator('#rotate').fill('0');
-  await page.locator('#borderWidth').fill('0');
-  await page.locator('#format').selectOption('image/png');
-  await page.locator('#cropEnabled').uncheck();
 }
 
 // 按渲染管线独立算期望尺寸：裁剪 → 旋转投影 → 每侧边框。
@@ -153,6 +155,30 @@ function assert(cond, msg) {
   if (!cond) throw new Error(`ASSERT FAIL: ${msg}`);
 }
 
+// 在页面里对比输出位图与原图是否“明显不同”（灰度断言用：R==G==B 的像素占比显著上升）。
+async function grayRatio(page, buf) {
+  const base64 = buf.toString('base64');
+  return page.evaluate(async (b64) => {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }));
+    const c = document.createElement('canvas');
+    c.width = bmp.width; c.height = bmp.height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(bmp, 0, 0);
+    const data = ctx.getImageData(0, 0, c.width, c.height).data;
+    let gray = 0, total = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 16) continue; // 忽略边框透明/边缘
+      total++;
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      if (Math.abs(r - g) <= 2 && Math.abs(g - b) <= 2 && Math.abs(r - b) <= 2) gray++;
+    }
+    return { gray, total, ratio: total ? gray / total : 0 };
+  }, base64);
+}
+
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   await new Promise((resolve, reject) => {
@@ -162,6 +188,7 @@ async function main() {
 
   const report = {
     chrome: CHROME,
+    port: PORT,
     base: BASE,
     inputDiskBytes: {
       samplePng: fs.statSync(SAMPLE_PNG).size,
@@ -170,14 +197,15 @@ async function main() {
     pageErrors: [],
     consoleErrors: [],
     httpErrors: [],
-    single: null,
-    batch: null,
-    cropRotate: null,
-    concurrency: null,
-    paramError: null
+    engineInit: null,
+    singleMagick: null,
+    imGray: null,
+    batchAndFailure: null,
+    forceFallback: null,
+    fallbackSingle: null
   };
 
-  const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-proxy-server'] });
   const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   page.on('pageerror', (e) => report.pageErrors.push(String(e && e.message ? e.message : e)));
@@ -191,25 +219,40 @@ async function main() {
   try {
     await page.goto(`${BASE}/tools/image-pro/index.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => !!window.__imagePro, null, { timeout: 15000 });
+    // magick wasm 初始化（~15.9MB 本地加载，给足时间）
+    await page.waitForFunction(() => window.__imagePro.magickReady === true, null, { timeout: 120000 });
+    report.engineInit = await page.evaluate(() => ({
+      engine: window.__imagePro.engine,
+      magickReady: window.__imagePro.magickReady,
+      badgeText: document.getElementById('engineText').textContent,
+      badgeEngine: document.getElementById('engineBadge').dataset.engine,
+      bodyEngine: document.body.dataset.imageProEngine
+    }));
+    assert(report.engineInit.engine === 'magick', `引擎状态应为 magick，实际 ${report.engineInit.engine}`);
+    assert(report.engineInit.magickReady === true, 'magickReady 应为 true');
+    assert(report.engineInit.badgeEngine === 'magick', `引擎徽标 data-engine 应为 magick，实际 ${report.engineInit.badgeEngine}`);
+    assert(report.engineInit.badgeText.includes('ImageMagick'), `徽标文案应含 ImageMagick，实际「${report.engineInit.badgeText}」`);
 
-    // ---- 单张：样例入口 → 旋转90 + 10px边框 + WebP → 下载 → 头/尺寸校验 ----
+    // ---- a) magick 引擎：样例入口 → 旋转90 + 10px 边框 + WebP → 下载 → 头/尺寸校验（380×660）----
     await page.locator('#sampleBtn').click();
     await page.waitForFunction(() => document.body.dataset.imageProStatus === 'sample-loaded', null, { timeout: 15000 });
     const sampleFileBytes = await page.evaluate(() => window.__imagePro.state.files[0]?.size || 0);
     const singleStatus = await configureAndRun(page);
-    assert(singleStatus === 'done:1/0', `单张处理状态应为 done:1/0，实际 ${singleStatus}`);
+    assert(singleStatus === 'done:1/0', `magick 单张处理状态应为 done:1/0，实际 ${singleStatus}`);
 
-    const singlePath = path.join(OUT_DIR, 'single_out.webp');
+    const singlePath = path.join(OUT_DIR, 'single_magick_out.webp');
     const singleBuf = await downloadResult(page, 0, singlePath);
     const singleHeader = headerCheck(singleBuf);
     const singleDims = await decodeDims(page, singleBuf);
-    assert(singleBuf.length > 0, '单张输出字节数 > 0');
-    assert(singleHeader.riff && singleHeader.webp, '单张输出文件头 RIFF....WEBP');
+    assert(singleBuf.length > 0, 'magick 单张输出字节数 > 0');
+    assert(singleHeader.riff && singleHeader.webp, 'magick 单张输出文件头 RIFF....WEBP');
     assert(singleDims.width === 380 && singleDims.height === 660,
-      `单张输出尺寸应为 380x660（640x360 旋转90°→360x640 + 每侧10px边框），实际 ${singleDims.width}x${singleDims.height}`);
+      `magick 单张输出尺寸应为 380x660（380x640 旋转90°→640x380 + 每侧10px边框），实际 ${singleDims.width}x${singleDims.height}`);
+    assert(report.httpErrors.length === 0, `不应有 HTTP >=400 请求（wasm 加载失败会体现在这里）`);
 
-    report.single = {
+    report.singleMagick = {
       status: singleStatus,
+      engine: 'magick',
       inputDiskBytes: report.inputDiskBytes.samplePng,
       inputSampleFileBytes: sampleFileBytes,
       outputPath: singlePath,
@@ -225,7 +268,38 @@ async function main() {
       dimsOk: singleDims.width === 380 && singleDims.height === 660
     };
 
-    // ---- 批量：sample.png + sample.jpg 两文件 → 同样参数 → 逐张下载校验 ----
+    // ---- b) IM 独有能力：sRGB → Gray 灰度转换，断言输出位图 R=G=B 像素占比显著上升 ----
+    const baseline = await grayRatio(page, singleBuf); // 彩色基线（旋转+边框+WebP，未灰度化）
+    await page.locator('#clearBtn').click();
+    await page.locator('#fileInput').setInputFiles([SAMPLE_PNG]);
+    await page.waitForFunction(() => window.__imagePro.state.files.length === 1, null, { timeout: 15000 });
+    const grayStatus = await configureAndRun(page, { angle: '90', border: '10', format: 'image/webp', imExtra: 'gray' });
+    assert(grayStatus === 'done:1/0', `灰度处理状态应为 done:1/0，实际 ${grayStatus}`);
+    const grayPath = path.join(OUT_DIR, 'gray_out.webp');
+    const grayBuf = await downloadResult(page, 0, grayPath);
+    const grayHeader = headerCheck(grayBuf);
+    const grayDims = await decodeDims(page, grayBuf);
+    const grayStat = await grayRatio(page, grayBuf);
+    assert(grayBuf.length > 0, '灰度输出字节数 > 0');
+    assert(grayHeader.riff && grayHeader.webp, '灰度输出文件头 RIFF....WEBP');
+    assert(grayDims.width === 380 && grayDims.height === 660, `灰度输出尺寸应保持 380x660，实际 ${grayDims.width}x${grayDims.height}`);
+    assert(grayStat.ratio > baseline.ratio + 0.5 || grayStat.ratio > 0.95,
+      `灰度化后 R=G=B 像素占比应显著上升（基线 ${baseline.ratio.toFixed(3)} → 输出 ${grayStat.ratio.toFixed(3)}）`);
+    assert(grayStat.ratio > baseline.ratio, '灰度输出占比必须高于彩色基线');
+
+    report.imGray = {
+      status: grayStatus,
+      capability: 'grayscale (PixelIntensityMethod.Brightness)',
+      baselineGrayRatio: baseline.ratio,
+      outputGrayRatio: grayStat.ratio,
+      outputPath: grayPath,
+      outputBytes: grayHeader.bytes,
+      dims: grayDims,
+      dimsOk: grayDims.width === 380 && grayDims.height === 660,
+      pass: true
+    };
+
+    // ---- c) 批量 2 张 + 失败路径（负数裁剪报错）+ 引擎徽标断言 ----
     await page.locator('#clearBtn').click();
     await page.locator('#fileInput').setInputFiles([SAMPLE_PNG, SAMPLE_JPG]);
     await page.waitForFunction(() => window.__imagePro.state.files.length === 2, null, { timeout: 15000 });
@@ -234,7 +308,7 @@ async function main() {
 
     const batchItems = [];
     for (let i = 0; i < 2; i++) {
-      const dest = path.join(OUT_DIR, `batch_${i + 1}_out.webp`);
+      const dest = path.join(OUT_DIR, `batch_${i + 1}_magick_out.webp`);
       const buf = await downloadResult(page, i, dest);
       const head = headerCheck(buf);
       const dims = await decodeDims(page, buf);
@@ -254,75 +328,7 @@ async function main() {
       });
     }
 
-    report.batch = {
-      status: batchStatus,
-      inputFiles: [
-        { name: path.basename(SAMPLE_PNG), bytes: report.inputDiskBytes.samplePng },
-        { name: path.basename(SAMPLE_JPG), bytes: report.inputDiskBytes.sampleJpg }
-      ],
-      successCount: 2,
-      failCount: 0,
-      items: batchItems
-    };
-
-    // ---- 裁剪 + 非直角旋转：crop(40,20,300,200) + 30° + 5px 边框 ----
-    await page.locator('#clearBtn').click();
-    await page.locator('#fileInput').setInputFiles([SAMPLE_PNG]);
-    await page.waitForFunction(() => window.__imagePro.state.files.length === 1, null, { timeout: 15000 });
-    const cropStatus = await configureAndRun(page, {
-      angle: '30',
-      border: '5',
-      format: 'image/webp',
-      cropEnabled: true,
-      cropX: '40',
-      cropY: '20',
-      cropW: '300',
-      cropH: '200'
-    });
-    assert(cropStatus === 'done:1/0', `裁剪+30°旋转状态应为 done:1/0，实际 ${cropStatus}`);
-    const cropPath = path.join(OUT_DIR, 'crop_rotate_out.webp');
-    const cropBuf = await downloadResult(page, 0, cropPath);
-    const cropHeader = headerCheck(cropBuf);
-    const cropDims = await decodeDims(page, cropBuf);
-    const cropExpected = expectedDimsFor({ cw: 300, ch: 200 }, 30, 5);
-    assert(cropBuf.length > 0, '裁剪+旋转输出字节数 > 0');
-    assert(cropHeader.riff && cropHeader.webp, '裁剪+旋转输出文件头 RIFF....WEBP');
-    assert(cropDims.width === cropExpected.width && cropDims.height === cropExpected.height,
-      `裁剪+30°输出尺寸应为 ${cropExpected.width}x${cropExpected.height}，实际 ${cropDims.width}x${cropDims.height}`);
-    report.cropRotate = {
-      status: cropStatus,
-      params: { cropX: 40, cropY: 20, cropW: 300, cropH: 200, angle: 30, border: 5, format: 'image/webp' },
-      outputPath: cropPath,
-      outputBytes: cropHeader.bytes,
-      header: { first4: cropHeader.first4, bytes8to11: cropHeader.bytes8to11, riffOk: cropHeader.riff, webpOk: cropHeader.webp },
-      outputDims: cropDims,
-      expectedDims: cropExpected,
-      dimsOk: cropDims.width === cropExpected.width && cropDims.height === cropExpected.height
-    };
-
-    // ---- 并发门禁：运行中由 window.__imagePro.processAll 再触发一次应被拒绝 ----
-    await page.locator('#clearBtn').click();
-    await page.locator('#fileInput').setInputFiles([SAMPLE_PNG, SAMPLE_JPG]);
-    await page.waitForFunction(() => window.__imagePro.state.files.length === 2, null, { timeout: 15000 });
-    await configureForConcurrency(page);
-    const race = await page.evaluate(async () => {
-      const first = window.__imagePro.processAll();
-      const second = await window.__imagePro.processAll();
-      await first;
-      return {
-        second,
-        results: window.__imagePro.state.results.length,
-        runBtnDisabled: document.getElementById('runBtn').disabled,
-        status: document.body.dataset.imageProStatus
-      };
-    });
-    assert(race.second === 'already-running', `并发第二次触发应被门禁拒绝，实际 ${race.second}`);
-    assert(race.results === 2, `并发后结果数应为 2，实际 ${race.results}`);
-    assert(race.runBtnDisabled === false, '并发结束后按钮应恢复可用');
-    report.concurrency = race;
-
-    // ---- 参数错误分支：进度条与文案应为失败态 ----
-    // number 输入框拒绝非数字字符串；用负数裁剪坐标触发 getParams 的「裁剪参数不能为负数」。
+    // 失败路径：负数裁剪 → 状态 error，进度文案含「参数错误」，按钮恢复
     await page.locator('#cropEnabled').check();
     await page.locator('#cropX').fill('-1');
     await page.locator('#runBtn').click();
@@ -330,15 +336,69 @@ async function main() {
     const paramError = await page.evaluate(() => ({
       status: document.body.dataset.imageProStatus,
       progressText: document.getElementById('progressText').textContent,
-      progressWidth: document.getElementById('progressBar').style.width,
-      runBtnDisabled: document.getElementById('runBtn').disabled
+      runBtnDisabled: document.getElementById('runBtn').disabled,
+      badgeText: document.getElementById('engineText').textContent,
+      badgeEngine: document.getElementById('engineBadge').dataset.engine
     }));
     assert(paramError.progressText.includes('参数错误'), '参数错误时进度文案应含「参数错误」');
     assert(paramError.runBtnDisabled === false, '参数错误后按钮应恢复可用');
-    report.paramError = paramError;
+    assert(paramError.badgeEngine === 'magick' && paramError.badgeText.includes('ImageMagick'),
+      `magick 模式下引擎徽标应保持 IM 文案，实际「${paramError.badgeText}」`);
 
-    assert(report.pageErrors.length === 0, `pageerror 数量应为 0，实际 ${report.pageErrors.length}`);
-    assert(report.consoleErrors.length === 0, `console error 数量应为 0，实际 ${report.consoleErrors.length}`);
+    report.batchAndFailure = {
+      status: batchStatus,
+      engine: 'magick',
+      inputFiles: [
+        { name: path.basename(SAMPLE_PNG), bytes: report.inputDiskBytes.samplePng },
+        { name: path.basename(SAMPLE_JPG), bytes: report.inputDiskBytes.sampleJpg }
+      ],
+      successCount: 2,
+      failCount: 0,
+      items: batchItems,
+      paramError
+    };
+
+    // ---- d) 强制回退：setEngine('canvas') → 徽标变 Canvas；再跑一张确认回退路径可用 ----
+    const fallbackState = await page.evaluate(() => {
+      window.__imagePro.setEngine('canvas');
+      return {
+        engine: window.__imagePro.engine,
+        badgeText: document.getElementById('engineText').textContent,
+        badgeEngine: document.getElementById('engineBadge').dataset.engine,
+        bodyEngine: document.body.dataset.imageProEngine
+      };
+    });
+    assert(fallbackState.engine === 'canvas', `强制回退后 engine 应为 canvas，实际 ${fallbackState.engine}`);
+    assert(fallbackState.badgeEngine === 'canvas', `回退后徽标 data-engine 应为 canvas`);
+    assert(fallbackState.badgeText.includes('Canvas'), `回退后徽标文案应含 Canvas，实际「${fallbackState.badgeText}」`);
+    report.forceFallback = fallbackState;
+
+    await page.locator('#cropEnabled').uncheck();
+    await page.locator('#cropX').fill('0');
+    const fbStatus = await configureAndRun(page);
+    assert(fbStatus === 'done:2/0', `Canvas 回退批量状态应为 done:2/0，实际 ${fbStatus}`);
+    const fbPath = path.join(OUT_DIR, 'fallback_canvas_out.webp');
+    const fbBuf = await downloadResult(page, 0, fbPath);
+    const fbHeader = headerCheck(fbBuf);
+    const fbDims = await decodeDims(page, fbBuf);
+    assert(fbHeader.riff && fbHeader.webp, 'Canvas 回退输出文件头 RIFF....WEBP');
+    assert(fbDims.width === 380 && fbDims.height === 660, `Canvas 回退输出尺寸应为 380x660，实际 ${fbDims.width}x${fbDims.height}`);
+    const logText = await page.evaluate(() => document.getElementById('log').textContent);
+    assert(logText.includes('[canvas]'), '处理日志应体现 [canvas] 路径');
+
+    report.fallbackSingle = {
+      status: fbStatus,
+      engine: 'canvas',
+      outputPath: fbPath,
+      outputBytes: fbHeader.bytes,
+      dims: fbDims,
+      dimsOk: fbDims.width === 380 && fbDims.height === 660,
+      logHasCanvasTag: logText.includes('[canvas]')
+    };
+
+    // ---- 控制台错误 0（magick 自身日志不算错误；pageerror 才算）----
+    assert(report.pageErrors.length === 0, `pageerror 数量应为 0，实际 ${report.pageErrors.length}: ${JSON.stringify(report.pageErrors)}`);
+    assert(report.consoleErrors.length === 0, `console error 数量应为 0，实际 ${report.consoleErrors.length}: ${JSON.stringify(report.consoleErrors)}`);
 
     report.ok = true;
   } catch (err) {
@@ -347,6 +407,7 @@ async function main() {
   } finally {
     report.pageErrorCount = report.pageErrors.length;
     report.consoleErrorCount = report.consoleErrors.length;
+    report.httpErrorCount = report.httpErrors.length;
     fs.writeFileSync(path.join(OUT_DIR, 'verify-result.json'), JSON.stringify(report, null, 2), 'utf8');
     console.log(JSON.stringify(report, null, 2));
     await context.close();

@@ -29,3 +29,33 @@ push-v1.*
 
 # 例外：image-pro 的体积评估/跑批/final-checks 日志是「Canvas 降级理由」的证据，保留入库
 !tools/image-pro/*.log
+
+# R3 运维产物：调度/探针/余额脚本与回传、简报、截图、会话增量记录（不入库）
+.snap-r3-*.png
+BRIEF-R3.md
+BRIEF-R3B.md
+BRIEF-R3C.md
+BRIEF-PROBE-R3.md
+BRIEF-BAL-R3.md
+BRIEF-BAL2.md
+PROGRESS-R3-SESSION.md
+balances-after.txt
+push-v2.*
+result-round3.txt
+result-round3b.txt
+result-round3c.txt
+result-probe-r3.txt
+result-probe-glm.txt
+result-probe-ds.txt
+result-bal-r3.txt
+result-bal2.txt
+run-round3.ps1
+run-round3b.ps1
+run-round3c.ps1
+run-probe-r3.ps1
+run-probe-glm.ps1
+run-probe-ds.ps1
+run-bal-r3.ps1
+run-bal2.ps1
+run-suite-once.ps1
+run-sqliteui-once.ps1

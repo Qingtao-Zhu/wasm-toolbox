@@ -33,35 +33,35 @@
   </header>
 
   <main class="container tool-page">
-    <div class="crumb"><a href="../../index.html">首页</a> / jq Playground</div>
+    <div class="crumb"><a href="../../index.html" data-i18n="common.back">首页</a> / jq Playground</div>
     <div class="tool-head">
       <div>
         <h1>jq Playground</h1>
-        <p>本地 jq-1.8.2（WebAssembly）实时求值：写 JSON、写表达式，立即看结果。输入与结果都留在本机浏览器。</p>
+        <p data-i18n="jq.desc">本地 jq-1.8.2（WebAssembly）实时求值：写 JSON、写表达式，立即看结果。输入与结果都留在本机浏览器。</p>
       </div>
       <span class="local-note" id="engine-badge">引擎加载中…</span>
     </div>
 
     <div class="grid-2">
       <section class="panel jq-pane">
-        <h2>JSON 输入</h2>
+        <h2 data-i18n="jq.jsonInput">JSON 输入</h2>
         <label class="field">
-          <span>粘贴或输入 JSON 文本（本地解析，非法 JSON 会在下方提示）</span>
+          <span data-i18n="jq.jsonHint">粘贴或输入 JSON 文本（本地解析，非法 JSON 会在下方提示）</span>
           <textarea id="json-input" rows="12" spellcheck="false"></textarea>
         </label>
         <label class="field">
-          <span>jq 表达式（输入后 300ms 自动求值；错误会标出行/列与原文位置）</span>
+          <span data-i18n="jq.filterHint">jq 表达式（输入后 300ms 自动求值；错误会标出行/列与原文位置）</span>
           <input type="text" id="jq-filter" value="." spellcheck="false" autocomplete="off">
         </label>
         <div class="btn-row">
-          <button class="btn" id="sample-btn">填入样例</button>
-          <button class="btn secondary" id="clear-btn">清空</button>
+          <button class="btn" id="sample-btn" data-i18n="common.sample">填入样例</button>
+          <button class="btn secondary" id="clear-btn" data-i18n="common.clear">清空</button>
         </div>
-        <p class="hint">样例表达式：<code>.users[] | {name, score: .score * 2}</code>。支持常规 jq 过滤器、管道、对象构造、算术与内建函数。</p>
+        <p class="hint"><span data-i18n="jq.sampleHint1">样例表达式：</span><code>.users[] | {name, score: .score * 2}</code><span data-i18n="jq.sampleHint2">。支持常规 jq 过滤器、管道、对象构造、算术与内建函数。</span></p>
       </section>
 
       <section class="panel">
-        <h2>结果</h2>
+        <h2 data-i18n="jq.result">结果</h2>
         <div class="jq-status" id="result-meta">等待输入…</div>
         <div class="result-box">
           <pre class="jq-result" id="result-box"><code class="result-placeholder">结果会显示在这里。</code></pre>
@@ -71,18 +71,19 @@
           <div class="jq-error-msg error" id="error-msg"></div>
         </div>
         <div class="btn-row">
-          <button class="btn secondary" id="download-btn" disabled>下载结果 (.json)</button>
+          <button class="btn secondary" id="download-btn" disabled data-i18n="jq.download">下载结果 (.json)</button>
         </div>
-        <p class="hint">下载内容为 jq 原始输出的第一个结果（或全部结果的 JSON 数组），UTF-8 编码。</p>
+        <p class="hint" data-i18n="jq.downloadHint">下载内容为 jq 原始输出的第一个结果（或全部结果的 JSON 数组），UTF-8 编码。</p>
       </section>
     </div>
 
     <section class="panel">
-      <h2>运行日志</h2>
+      <h2 data-i18n="jq.log">运行日志</h2>
       <div class="log" id="log">日志：等待本地 jq.wasm 初始化…</div>
     </section>
   </main>
 
+  <script type="module" src="../../assets/lang-switch.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

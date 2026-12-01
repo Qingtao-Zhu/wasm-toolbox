@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WASM Toolbox — 文件不出浏览器的本地工具箱</title>
-  <meta name="description" content="把经典命令行引擎搬进浏览器：ffmpeg、图片处理、SQLite、jq、Graphviz 全部在本地完成。" />
+  <meta name="description" content="把经典命令行引擎搬进浏览器：ffmpeg、图片处理、SQLite、jq、Graphviz、文档转换、二维码条码、正则可视化，全部在本地完成。" />
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
@@ -12,31 +12,32 @@
   <header class="topbar">
     <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
     <nav class="nav">
-      <a href="#tools">工具</a>
-      <a href="#about">说明</a>
+      <a href="#tools" data-i18n="nav.tools">工具</a>
+      <a href="#about" data-i18n="nav.about">说明</a>
     </nav>
   </header>
 
   <main class="container">
     <section class="hero">
-      <h1>经典命令行引擎，<br><span>装进你的浏览器。</span></h1>
-      <p>FFmpeg、图片处理、SQLite、jq、Graphviz —— 选文件、调参数、拿结果。无需安装，无需账号。</p>
-      <div class="privacy-badge">文件不出浏览器：所有处理都在本地完成</div>
+      <h1><span data-i18n="hero.title1">经典命令行引擎，</span><br><span data-i18n="hero.title2">装进你的浏览器。</span></h1>
+      <p data-i18n="hero.desc">FFmpeg、图片处理、SQLite、jq、Graphviz —— 选文件、调参数、拿结果。无需安装，无需账号。</p>
+      <div class="privacy-badge" data-i18n="hero.privacy">文件不出浏览器：所有处理都在本地完成</div>
     </section>
 
     <section id="tools">
       <div class="section-title">
-        <h2>工具</h2>
+        <h2 data-i18n="section.tools">工具</h2>
         <small id="tool-count">0</small>
       </div>
       <div class="grid" id="tool-grid"></div>
     </section>
   </main>
 
-  <footer class="footer container" id="about">
-    WASM Toolbox v1 · 本地优先 · 所有 wasm 引擎随项目托管，离线可用。
+  <footer class="footer container" id="about" data-i18n="footer.about">
+    WASM Toolbox v3 · 本地优先 · 所有 wasm 引擎随项目托管，离线可用。
   </footer>
 
+  <script type="module" src="./assets/lang-switch.js"></script>
   <script type="module" src="./assets/app.js"></script>
 </body>
 </html>

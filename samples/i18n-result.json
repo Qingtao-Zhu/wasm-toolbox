@@ -1,0 +1,324 @@
+{
+  "ranAt": "2026-12-01T19:29:16.874Z",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "base": "http://127.0.0.1:8206",
+  "pages": [
+    {
+      "id": "home",
+      "path": "/index.html",
+      "probes": [
+        {
+          "key": "hero.privacy",
+          "zh": "文件不出浏览器：所有处理都在本地完成",
+          "en": "Files never leave the browser: everything runs locally",
+          "zhRestored": "文件不出浏览器：所有处理都在本地完成",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Files never leave the browser"
+        },
+        {
+          "key": "section.tools",
+          "zh": "工具",
+          "en": "Tools",
+          "zhRestored": "工具",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Tools"
+        },
+        {
+          "key": "footer.about",
+          "zh": "WASM Toolbox v3 · 本地优先 · 所有 wasm 引擎随项目托管，离线可用。",
+          "en": "WASM Toolbox v3 · local-first · every wasm engine ships with the project, works offline.",
+          "zhRestored": "WASM Toolbox v3 · 本地优先 · 所有 wasm 引擎随项目托管，离线可用。",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "local-first"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true,
+      "cards": 10
+    },
+    {
+      "id": "ffmpeg",
+      "path": "/tools/ffmpeg/index.html",
+      "probes": [
+        {
+          "key": "ff.title",
+          "zh": "🎬 FFmpeg 视频工具",
+          "en": "🎬 FFmpeg Video Tools",
+          "zhRestored": "🎬 FFmpeg 视频工具",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "FFmpeg Video Tools"
+        },
+        {
+          "key": "ff.btnGif",
+          "zh": "生成 GIF",
+          "en": "Make GIF",
+          "zhRestored": "生成 GIF",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Make GIF"
+        },
+        {
+          "key": "ff.badge",
+          "zh": "🔒 文件不出浏览器",
+          "en": "🔒 Files never leave the browser",
+          "zhRestored": "🔒 文件不出浏览器",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Files never leave the browser"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "image",
+      "path": "/tools/image/index.html",
+      "probes": [
+        {
+          "key": "img.title",
+          "zh": "图片工具",
+          "en": "Image Compress & Convert",
+          "zhRestored": "图片工具",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Image Compress"
+        },
+        {
+          "key": "img.dropStrong",
+          "zh": "点击选择图片，或把图片拖到这里",
+          "en": "Click to choose images, or drop them here",
+          "zhRestored": "点击选择图片，或把图片拖到这里",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Click"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "sqlite",
+      "path": "/tools/sqlite/index.html",
+      "probes": [
+        {
+          "key": "sq.desc",
+          "zh": "浏览器端 SQLite：OPFS 模式刷新后数据仍在；普通模式为内存库。写 SQL、建表查询、导入 CSV、导出 CSV / JSON，全程本地处理。",
+          "en": "SQLite in the browser: OPFS mode survives reloads; normal mode is in-memory. Write SQL, create tables, import CSV, export CSV / JSON — all local.",
+          "zhRestored": "浏览器端 SQLite：OPFS 模式刷新后数据仍在；普通模式为内存库。写 SQL、建表查询、导入 CSV、导出 CSV / JSON，全程本地处理。",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "OPFS mode survives reloads"
+        },
+        {
+          "key": "sq.run",
+          "zh": "运行 SQL",
+          "en": "Run SQL",
+          "zhRestored": "运行 SQL",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Run"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "jq",
+      "path": "/tools/jq/index.html",
+      "probes": [
+        {
+          "key": "jq.jsonInput",
+          "zh": "JSON 输入",
+          "en": "JSON Input",
+          "zhRestored": "JSON 输入",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "JSON Input"
+        },
+        {
+          "key": "jq.result",
+          "zh": "结果",
+          "en": "Result",
+          "zhRestored": "结果",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Result"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "graphviz",
+      "path": "/tools/graphviz/index.html",
+      "probes": [
+        {
+          "key": "gv.desc",
+          "zh": "输入 DOT，实时渲染 SVG；解析错误带行号定位。Graphviz 引擎以 WASM 本地托管，输入不出浏览器。",
+          "en": "Type DOT, render SVG live; parse errors come with line numbers. The Graphviz engine is WASM hosted locally — input never leaves the browser.",
+          "zhRestored": "输入 DOT，实时渲染 SVG；解析错误带行号定位。Graphviz 引擎以 WASM 本地托管，输入不出浏览器。",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "WASM hosted locally"
+        },
+        {
+          "key": "gv.download",
+          "zh": "下载 SVG",
+          "en": "Download SVG",
+          "zhRestored": "下载 SVG",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Download SVG"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "image-pro",
+      "path": "/tools/image-pro/index.html",
+      "probes": [
+        {
+          "key": "title",
+          "zh": "高级图片工具",
+          "en": "Advanced Image Tool",
+          "zhRestored": "高级图片工具",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Advanced Image Tool"
+        },
+        {
+          "key": "runBtn",
+          "zh": "开始处理",
+          "en": "Start processing",
+          "zhRestored": "开始处理",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Start processing"
+        },
+        {
+          "key": "step1",
+          "zh": "1. 选择图片",
+          "en": "1. Select images",
+          "zhRestored": "1. 选择图片",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Select images"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "pandoc",
+      "path": "/tools/pandoc/index.html",
+      "probes": [
+        {
+          "key": "pandoc.title",
+          "zh": "文档转换",
+          "en": "Document Converter",
+          "zhRestored": "文档转换",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Document Converter"
+        },
+        {
+          "key": "pandoc.btn.convert",
+          "zh": "开始转换",
+          "en": "Convert",
+          "zhRestored": "开始转换",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Convert"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "qrcode",
+      "path": "/tools/qrcode/index.html",
+      "probes": [
+        {
+          "key": "title",
+          "zh": "二维码 / 条码工具",
+          "en": "QR Code / Barcode Tools",
+          "zhRestored": "二维码 / 条码工具",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "QR Code"
+        },
+        {
+          "key": "genBtn",
+          "zh": "生成",
+          "en": "Generate",
+          "zhRestored": "生成",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Generate"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "regex",
+      "path": "/tools/regex/index.html",
+      "probes": [
+        {
+          "key": "title",
+          "zh": "正则可视化",
+          "en": "Regex Lab",
+          "zhRestored": "正则可视化",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Regex Lab"
+        },
+        {
+          "key": "evalBtn",
+          "zh": "求值",
+          "en": "Evaluate",
+          "zhRestored": "求值",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Evaluate"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    },
+    {
+      "id": "local-start",
+      "path": "/tools/local-start/index.html",
+      "probes": [
+        {
+          "key": "ls.title",
+          "zh": "本地一键启动",
+          "en": "Local Start Guide",
+          "zhRestored": "本地一键启动",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Local Start"
+        },
+        {
+          "key": "common.back",
+          "zh": "返回工具列表",
+          "en": "Home",
+          "zhRestored": "返回工具列表",
+          "enChanged": true,
+          "zhRestoredOk": true,
+          "expectedEn": "Back to home"
+        }
+      ],
+      "langSwitchButton": true,
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "consoleErrors": [],
+  "consoleErrorCount": 0
+}

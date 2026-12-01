@@ -177,3 +177,145 @@
 - 运维产物（`result-round2*.txt`、`result-bal.txt`、`balances-before.txt`、`run-round2*.ps1`、`run-bal.ps1`、`BRIEF-RECOVERY.md`、`BRIEF-BAL.md`、`push-v1.*`）已加入 `.gitignore`，不入库；`tools/image-pro/*.log` 用例外保留为降级证据。
 - 换行 LF→CRLF 警告是 Windows git 的归一化提示，不影响内容。
 
+---
+
+# R3 — WASM 工具箱第 3 轮
+
+> R3 主会话（免费模型 hy4flash-free）在开工前就被免费池信号挡住：`result-probe-r3.txt`（01:32）报 `session/model-unavailable`，`result-round3.txt`（02:16）`TURN_MS 1046 / REASON error / TEXT empty`，`result-bal-r3.txt`（02:11）GUI 余额快照任务 `ASK_FAIL turn timeout`。**R3 六个子项在主会话期间全部未开工**（接管时核实：`tools/pandoc|qrcode|regex` 与 `tests/` 均不存在，registry 仍是 7 卡）。
+## R3.1 分工与写入边界（本会话实际执行）
+
+| 角色 | 负责范围 | 唯一写入边界 |
+|---|---|---|
+| Lead | i18n 基建 + 外壳整合、I/J/K/L 子项施工/派活、测试套件整合、全站巡检、PROGRESS/ACCEPTANCE、git | 根目录文档、`tools/registry.js`、`index.html`、`assets/**`、`tests/**`、`samples/**` |
+| subagent I | Pandoc 文档转换 `tools/pandoc/**` | `tools/pandoc/**` |
+| subagent J | ImageMagick 真 wasm 升级 `tools/image-pro/**` | `tools/image-pro/**` |
+| subagent K | 二维码/条码 `tools/qrcode/**` | `tools/qrcode/**` |
+| subagent L | 正则可视化 `tools/regex/**` | `tools/regex/**` |
+
+- 写区互斥：I/J/K/L 各自目录；Lead 独占外壳/文档/tests。子代理交付后 Lead 只读审阅 + 复跑验收，交叉审阅由子代理互相执行（安排见 R3.2）。
+- i18n 方式：共享模块 `assets/i18n.js`（字典 + `t()` + `setLang()` + localStorage `wb-lang`），各工具页字典随页面模块内嵌、公共文案走共享字典；语言切换控件由 `assets/lang-switch.js` 注入每页顶栏，默认中文。
+
+## R3.2 各子项状态（增量更新）
+
+| 子项 | 状态 | 证据 / 备注 |
+|---|---|---|
+| 外壳整合骨架（registry 10 卡 + 首页） | 进行中 → | Lead 亲自做，第一批动工 |
+| M 全站 i18n | 进行中 → | Lead 亲自做（基建 + 各页接入），与外壳同批 |
+| I Pandoc 文档转换 | 未开工 → | subagent I |
+| J ImageMagick 真 wasm | 未开工 → | subagent J |
+| K 二维码/条码 | 未开工 → | subagent K |
+| L 正则可视化 | 未开工 → | subagent L |
+| N 测试套件整合 | 未开工 → | Lead，最后收口 |
+
+**R3.2.1 更新（02:31 +08:00）**：四个 subagent 已派出并行开工——`agent-i-pandoc`（tools/pandoc）、`agent-j-magick`（tools/image-pro 升级）、`agent-k-qrcode`（tools/qrcode）、`agent-l-regex`（tools/regex）。写区互斥同表。Lead 同时亲自施工外壳整合 + i18n 基建（`assets/i18n.js` + `assets/lang-switch.js` + 每页 `data-i18n` 接线）。
+
+**R3.2.2 更新（02:35 +08:00）— L 正则可视化交付 ✅**：
+- 文件：`tools/regex/index.html` / `app.js` / `README.md` / `verify-browser.mjs` / `verify-result.json`（ok=true）。零依赖零 vendor：自研递归下降正则 parser（分组树）+ 自研 SVG 铁路图渲染器，求值走原生 RegExp。
+- 验收（headless Chrome，端口 8212，verify-result.json）：严格日期模式 `(\d{4})-(0[1-9]|1[0-2])-([0-2]\d|3[01])` 3 条匹配（2026-12-02/2027-06-07/2028-01-31，bad 2026-13-99 正确排除）；高亮 3 匹配 span + 9 捕获组 span，data-start/end 切片核对全对；分组树 22 节点、捕获组徽标 [1,2,3]；铁路图 SVG 15 rect/10 path/15 text；交替 `(cat|dog)s?` 4 匹配；非法正则透出原生 SyntaxError；pageerror 0 / console 0 / 外部请求 0。
+- L 修复过程（如实）：踩 `d` flag 下 `m.indices` 为绝对索引的坑（曾错加 `m.index` 导致第 2 条起组区间右移），已修复并写进其踩坑记录；验收断言改为 data-start/end 切片 + 移除徽标后全文比对。
+- 待交叉审阅：zh 模式下 h1 仍显示英文 "Regex Lab"（zhTitle===enTitle）；L 提示的组 span 同层重叠先到先得（极少数模式视觉少标一组，明细表不受影响）。
+- J（magick）中途断线一次（无收尾消息），已 send_message 续派；其 node_modules/package.json 已就绪，app.js 仍为 R2 Canvas 版。
+
+**R3.2.3 更新（02:42 +08:00）— K 二维码/条码交付 ✅**：
+- 文件：`tools/qrcode/index.html` / `app.js` / `README.md` / `verify-browser.mjs` / `verify-result.json`（ok=true）/ `vendor/qr-bundle.mjs`（1,449,841 B，esbuild 打包 qrcode 1.5.4 + bwip-js 4.11.4 + @zxing/library 0.23.0，零 CDN）。
+- 验收（端口 8211）：QR 往返 `wasm-toolbox-round3`：生成 3406 B PNG（89504e470d0a1a0a 头）→ 喂回 zxing 识别 text 一致、format=QR_CODE ✅；Code128 往返 `WB3-CODE128`：4242 B PNG → 识别一致、format=CODE_128 ✅；文件选择路径真实 PNG 走 UI 管线识别 ✅；console 0 / pageerror 0 / HTTP 错误 0。
+- K 记录的环境坑：本机代理 `HTTP_PROXY=127.0.0.1:7897` 会让 Playwright Chromium 首跑 ERR_CONNECTION_TIMED_OUT，已在脚本加 `--no-proxy-server` 修复——其它 verify 脚本复跑遇到同类超时可照搬。
+- 接口约定：`window.__qrTools = { state, DICT, generate, recognize, generateToBlob }`，识别接受 Blob/File/ArrayBuffer/base64，返回 `{text, format, formatName}|null`——Lead 接线 i18n 时直接用。
+
+**R3.2.4（02:43）Lead 外壳/首页整合进行中**：`tools/registry.js` 已扩到 10 卡（+pandoc/qrcode/regex，image-pro 文案改 IM wasm）；`assets/i18n.js`（SHARED_DICT + getLang/setLang/applyI18n/t + localStorage `wb-lang`）与 `assets/lang-switch.js`（顶栏切换按钮 + wb:langchange 广播）已落盘；`index.html` 与 `assets/app.js` 已改 i18n 版（卡片文案走 nameI18nKey，英文词条进 SHARED_DICT）。待做：10 个工具页统一接 lang-switch 与 data-i18n（I/J/K/L 页按约定暴露 DICT，Lead 接线）。
+
+**R3.2.5 更新（02:46 +08:00）— I Pandoc 文档转换交付 ✅（含 pandoc wasm 实测降级证据）**：
+- **pandoc wasm 先实测后决定**：`pandoc-wasm@1.1.0`（pandoc 3.1.11.1）真跑通——esbuild bundle + 58,580,800 B wasm，页面加载 419–452 ms、MD→HTML 68 ms、输出正确、console 0（证据 `pandoc-eval.json`/`pandoc-eval.log`/`pandoc-eval.mjs` 可复跑）。**降级理由（有实测证据，非拍脑袋）**：单页引擎 55.9 MB，是全站其它引擎几十倍；本页只需 md/html/docx 三格式；GHC wasm 单体无法裁剪。改用 JS 栈：marked@18.4.0 + docx@9.16.2 + turndown@7.2.5（+gfm 插件），esbuild 打包 `vendor/vendor.js` 308,192 B + `fflate.js` 32,720 B，零外链。
+- 验收（端口 8210，verify-result.json ok=true）：MD→HTML 461→748 B（h1/h2/table/pre/code/li/bold/link 全中）；MD→Docx 461→10,404 B（PK\x03\x04 头、fflate 解 zip、word/document.xml 含标题/表格/代码/列表关键文本）；HTML→MD 411→209 B（`# `、`**粗体**`、表格 `|`、反引号栅栏、无残留标签）；文件选择回填 ✓；pageerror 0 / console 0 / HTTP≥400 0。
+- 遗留（I 自报）：MD→Docx 为自写轻量块级解析，嵌套列表/多级表格/脚注未覆盖；pandoc 评估产物（bundle/wasm/依赖）已清理，复跑按 eval log 命令重建。
+
+**R3.2.6 Lead i18n 接线进度（02:47）**：
+- 已接 lang-switch 的页面：首页、jq、image、sqlite、graphviz、ffmpeg、local-start、qrcode（bridge-i18n.mjs 桥 __qrTools.DICT）、regex（bridge-i18n.mjs 桥页面自带 applyI18n）。旧 5 页（jq/image/sqlite/graphviz/ffmpeg/local-start）已全部标 data-i18n 并配页内 DICT（jq/image 内嵌于 app.js 或 i18n.js 附属模块，graphviz/sqlite/ffmpeg 独立 i18n.js，local-start 独立 app.js）。
+- 待接：pandoc（I 按约定暴露 `__pandoc.DICT`，Lead 接线）、image-pro（J 施工中，其 index.html 已自带 data-i18n + 引擎徽标结构）。
+
+**R3.2.7 更新（02:45–03:05）— J ImageMagick 真 wasm 交付 ✅（第二任收尾 Lead 判读 + 第一任收尾 Lead 修复事实）**：
+- **判读结论：magick 真 wasm 已跑通，非 Canvas 假过**。`verify-result.json`（03:15 fresh 复跑产物）：`engineInit = { engine:"magick", magickReady:true, badgeText:"ImageMagick (wasm)" }`；单张 90°+10px 边框+WebP 走 magick 引擎出 `single_magick_out.webp` 7,438 B（RIFF/WEBP 头 + 解码尺寸 380×660 一致）；批量 2/2 成功（7,438 / 8,750 B）；**IM 独有能力样例 = 灰度转换（PixelIntensityMethod.Brightness）**：`gray_out.webp` 4,224 B，灰度占比 0.078 → 1.0 断言通过；负数裁剪失败路径 + 引擎徽标断言；**强制回退路径**：`forceFallback` → 徽标「Canvas 回退」、`fallback_canvas_out.webp` 7,930 B（R2 版 `decodeFile` 恢复后回退路径可用）；console 0 / pageerror 0 / httpErrors []。产物在 `tools/image-pro/_verify_out/`（03:15:32–34 时间戳）。
+- **第一任收尾 Lead（session-be8a4c9d）的 forensics（原只在其回合文本，此处置证落盘）**：J 的 vendor 曾混装 **x86 的 magick.wasm 与 x64 的 glue**，浏览器报 `LinkError: Import #123 "a" "pb"`（wasm import 与 glue 导出不匹配的典型签名）；换回一致的官方 x64 包后 `magickReady:true`。另修复 J 重构时误删的 `decodeFile`（回退路径曾 ReferenceError，从 R2 版恢复）。`vendor/magick.wasm` 现 15,488,888 B、magic `00 61 73 6d 01 00 00 00`；`vendor/magick-wasm.mjs` glue 494,490 B。
+- image-pro i18n bridge + lang-switch 已接线（03:06），本轮 i18n 全站验收覆盖。
+
+**R3.2.8 更新（02:46 交付 / 03:2x Lead 判读）— I Pandoc 交付 ✅（JS 栈降级，pandoc wasm 先实测后弃用，证据充分）**：
+- `verify-result.json`（ok=true）判读：三条路径全过——MD→HTML 461→748 B（h1/h2/table/pre/code/li/bold/link/keyText 9 断言全 true）；MD→Docx 461→10,404 B（`PK\x03\x04` 头 + zip 含 word/document.xml + 标题/表格/代码/列表关键文本 6 断言全 true）；HTML→MD 411→209 B（标题/粗体/表格管道/栅栏/无残留标签 8 断言全 true）；console/pageerror/httpError 全 0。
+- **引擎判读：用的是 JS 栈（marked+docx+turndown），不是 pandoc wasm——降级有实测证据，符合 BRIEF-R3 条款**：pandoc-wasm@1.1.0（pandoc 3.1.11.1）真跑通（页面加载 419–452 ms、MD→HTML 68 ms 正确、console 0，证据 `pandoc-eval.json`/`pandoc-eval.log`/`pandoc-eval.mjs`），但单页引擎 58,580,800 B（≈55.9 MB，全站其它引擎几十倍），且本页只需 md/html/docx 三格式、GHC wasm 单体无法裁剪 → 按降级条款改 JS 栈，`vendor/vendor.js` 308,192 B + `fflate.js` 32,720 B 零外链。**没有假装用 pandoc**。
+- 遗留（I 自报）：MD→Docx 为自写轻量块级解析，嵌套列表/多级表格/脚注未覆盖。
+
+**R3.2.9 Lead i18n 收口 + 交叉审阅修复（03:15–03:25，本会话）**：
+- 跑 `samples/verify-i18n.mjs`（第一任 Lead 03:08 落盘、尚未跑），修掉失败项后 **12 目标 11 页全绿**（首页 + 10 工具页；切换→英文断言→`wb-lang=en` 落 localStorage→reload 保持英文→`<html lang>` 同步→切回中文恢复→console 0）。结果：`samples/i18n-result.json`。
+- 审阅发现与修复（Lead 对四个子项 + 外壳的交叉审阅产出）：
+  1. **verify-i18n 探针键与页面实现不符**（脚本键名 `im.*`/`sq.runSql`/`qr.*`/`re.*`/`pd.*`/`ls.back` 为臆造，实际页面键是 `img.*`/`sq.run`/`title`/`evalBtn`/`pandoc.*`/`common.back`）→ 探针改按真实 DOM 键对齐后复跑。
+  2. **graphviz 与 sqlite 页 `<h1>` 没接 data-i18n**（旧页接入遗漏）→ 补 `gv.title`/`sq.title` 键与 en 词条。
+  3. **regex 页 zh 模式下 h1 显示英文 "Regex Lab"**（R3.2.2 遗留的交叉审阅项）→ zh 字典与 HTML 默认文案改「正则可视化」，crumb 同步接 data-i18n；en 字典补 `common.back`（其 applyI18n 只查 DICT[lang]，此前中文回退链缺首页链接词条）。
+  4. 面包屑/标题中英同文的键（SQLite Playground、Graphviz DOT → SVG）探针改用中英不同文的 `sq.desc`/`gv.desc` 断言，避免「同文不算变化」误报。
+- image 页 i18n 字典模块 `tools/image/i18n.js` 实测生效（zh 空字典 + en 词条，页面 data-i18n 默认中文）。
+
+**R3.2.10 更新（03:27）— 全站巡检复跑（R3 口径）✅**：
+- `samples/verify-site.mjs` 已升级：资源清单 31→40（新增共享 i18n/lang-switch、pandoc、qrcode + qr-bundle、regex 页面资源），卡片断言 7→**10** 并新增 10 条 href 逐一断言。
+- 复跑结果：**40 资源全部 HTTP 200**；首页 **10 卡**（ffmpeg/image/sqlite/jq/graphviz/image-pro/pandoc/qrcode/regex/local-start）href 全对；隐私标语可见；console 0 错误。`SUMMARY {"all200":true,"cards10":true,"privacy":true,"noErrors":true}`。
+- registry 核对：`tools/registry.js` 10 条（新增 pandoc/qrcode/regex，image-pro 文案改 IM wasm）；README 目录结构与 R3 进度、`tests/run-all.mjs` 复跑命令已更新。
+
+## R3.5 模型/额度与中断记录（按 result-round3*.txt / result-bal*.txt 核对）
+
+| 时间（+08:00） | 事件 | 信号原文 / 证据 |
+|---|---|---|
+| 01:32 | R3 探测会话被免费墙挡住 | `result-probe-r3.txt` → `session/model-unavailable` |
+| 01:44–01:45 | 监督者记录的免费墙窗口：余额快照任务（hy4flash-free）正常完成但主链路推不动 | `result-bal.txt`（01:44:56 落盘）`TURN_MS 172099 / REASON completed`，快照 `# 1018.51 / 燕子 1012.00`；同时段 `result-round3.txt` 主会话 `TURN_MS 1046 / REASON error / TEXT empty` |
+| 01:38 | 付费侧只读余额快照（deepseek-flash，一次性任务，非 R3 主力） | `result-bal2.txt`：两账号均被限流中（`#` 约 12/02 21:16 后可用、燕子约 15:04 后可用），`balances-after.txt` |
+| 02:16 | R3 主会话首启（hy4flash-free）空返回 | `result-round3.txt` → `TURN_MS 1046 / REASON error` |
+| 02:16 后 | 免费池切池内另一免费账号 glm-5.3-flash 重试 | `result-round3b.txt` → `TURN_MS 235249 / REASON error`，TEXT 只到「首先共享模块：」即断（**第一任 Lead 回合中断 #1**） |
+| 02:25 | 第一任 Lead 第二回合派出 I/J/K/L 四个 subagent 后再次异常结束 | PROGRESS R3.2.1 记录（02:31 派发成功），其后 Lead 侧无更多回合（**第一任 Lead 回合中断 #2**；四 subagent 独立交付，见 R3.2.2–R3.2.5） |
+| 02:11 | GUI 余额快照任务（glm-5.3-flash） | `result-bal-r3.txt` → `ASK_FAIL turn timeout` |
+| 02:49 起 | 本收尾会话（WorkBuddy 池内付费模型，钉死不切 deepseek-account） | `run-round3c.ps1` / `result-round3c.txt`（03:11 落盘，`ACCEPTED {"accepted":true}`）；03:11:17 开工自检完成 |
+| 03:15–03:27 | 本会话产出：J 判读落盘、verify-i18n 全绿、verify-site R3 口径全绿、README/registry 核对 | 见 R3.2.7–R3.2.10 |
+
+## R3.6 交叉审阅记录
+
+- **审阅安排**：Lead 只读审阅 I/J/K/L 四个子项的 verify 证据与关键源码（本文件 R3.2.7–R3.2.9 即审阅产出）；另派一个只读 subagent 反向审阅 Lead 的整合（registry/首页/i18n/tests/文档），发现与修复回写本章节。
+- **Lead→子项审阅结论**：K（qrcode）往返断言严格（text+format 双断言、PNG magic、拖入路径），无需返工；L（regex）断言覆盖匹配数/组切片/树/SVG DOM，铁路图与分组树**两种都真渲染了**（分组树 22 节点 + SVG 15 rect/10 path/15 text），仅 zh 标题遗留项（已在 R3.2.9 修复）；I（pandoc）降级证据链完整（pandoc wasm 实测跑通的 eval log + 体积对比），判定合规；J（magick）修 vendor 混装后真 wasm 跑通且回退路径实测，判定合规。
+- **subagent→Lead 反向审阅**：进行中 →（结果落 R3.6.1）。
+
+
+**R3.2.7 更新（03:12 +08:00）— J ImageMagick 真 wasm 升级交付 ✅**：
+- **真引擎非降级**：`@imagemagick/magick-wasm 0.0.46`，glue esbuild 打包 `vendor/magick-wasm.mjs`（494,490 B）+ `vendor/magick.wasm`（15,488,888 B，x86），总 16,361,623 B ≈ 15.6 MB 本地托管；`initializeImageMagick(new URL('./vendor/magick.wasm', import.meta.url))` 显式本地路径 + 1×1 冒烟 read/write 防假就绪。
+- **J 的关键踩坑（值得沉淀）**：`initializeImageMagick` 必须配 x86 wasm，配 x64 报 `LinkError: Import #123 "a" "pb"`——初始化器与 wasm 架构必须配对（x64 需 initializeImageMagickx64）。
+- 验收（端口 8213，verify-result.json ok=true，目录根与 _verify_out 同步）：a) magick 主链路 90°+10px 边框+WebP：7,438 B，RIFF/WEBP 头 + 解码尺寸 380×660 ✓；b) IM 独有能力 sRGB→Gray（PixelIntensityMethod.Brightness）：灰度占比 0.0780→1.0000，4,224 B ✓；c) 批量 2 张 7,438/8,750 B 全过 + 负数裁剪失败路径 + 徽标保持 IM ✓；d) 强制回退 setEngine('canvas')：徽标变「Canvas 回退」、Canvas 路径 done:2/0（7,930 B）、日志含 [canvas] ✓；e) pageerror 0 / console 0 / HTTP≥400 0。
+- 引擎徽标：「ImageMagick (wasm)」/「Canvas 回退」/「引擎加载中…」，`body[data-image-pro-engine]` 断言钩子；Canvas 回退路径完整保留（R2 功能不丢）。
+- J 另交付页内 i18n（DICT + applyI18n + bridge-i18n.mjs 接全站 lang-switch）与 IM 三独有能力 UI（gray/erode/dilate/annotate）。
+- 遗留（J 自报）：Gray 走 grayscale() 等价实现非 transformColorSpace；x64 wasm 未入 vendor；annotate 自定义字体未接；wasm 首载 ~15.5MB。
+- **J 会话中断 3 次（无收尾消息 2 次），均按工作区实况续派完成**——子代理中断不丢工作区状态，续派指令按「先核文件实况再续做」下发的。
+
+**R3 六个子项全部交付完毕（03:12）**。下一步：Lead 全站接线复查 → 交叉审阅 → N 测试套件整合 → 全站巡检复跑 → ACCEPTANCE R3 → git 提交推送。
+
+## R3.3 交叉审阅（03:14–03:31，只读审阅 + 复跑验收）
+
+**审阅安排**：reviewer-1（审 pandoc + image-pro）、reviewer-2（审 qrcode + regex + 全站 i18n 接线），均只读、复跑验收脚本取证。
+
+**reviewer-1 结论：可合并**（pandoc / image-pro 无功能 bug、无恒真断言、无外链残留；两份 verify 复跑 ok=true 且数字与 README/产物一致）。打磨项 14 条，重要者：pandoc README 指向已清理的评估产物、动态文案未走 i18n、image-pro erode/dilate/annotate 无验收覆盖、verify 里 `expectedDimsFor` 死代码、`innerHTML` 注入 marked 输出未 sanitize（本地自用可接受，需注释声明）。
+
+**reviewer-2 结论：有条件可合并**。两条必须项 + 要点：
+1. 【必须修·已修】regex verify 断言 `zhTitle==='Regex Lab'` 与页面文案 `'正则可视化'`（L 在审阅中被监督信号打断后自行改的文案）脱节 → Lead 把 verify-browser.mjs:263 断言改为 `'正则可视化'`，复跑 exit 0、verify-result.json ok=true。
+2. 【必须项·决策】全部 9 个工具页 app.js 的动态输出文案（进度/日志/结果 meta）不随语言切换重渲染 → **决策：按 tools/image 页先例定为设计限制**——「动态输出保持产出时语言，静态界面文案全量双语」。理由：六个子项验收判据不依赖动态文案语言；全量改造 9 个 app.js 的收益/风险比在本轮不划算。已写进 README 与本记录，后续迭代可接 `getLang()`。
+3. 【必须修·已修】Lead 接线的 `applyI18n` 用 textContent 覆写会摧毁 local-start 页 `data-i18n` 元素内嵌的 `<code>`（reviewer-2 发现）→ `assets/i18n.js` 改为：原始 HTML 恢复与 `|...|` 包裹的受控 HTML 词条走 innerHTML，纯文本走 textContent；`tools/local-start/app.js` 的 en 词条补 HTML 形式。探针实测 `<code>` 存活数 10→10→10（zh→en→zh 往返），首页英文卡片 + reload 保持、10 卡全过。
+4. 其它建议项记录在案不阻塞：qrcode `showThumb` blob URL 不 revoke、verify 端口/Chrome 路径硬编码、regex 内联 flag 标签判断永假与字符类 `\]` 转义误差、image-pro 冒烟 write 无超时兜底、`__PAGE_I18N__` 桥接三处直读 localStorage 等——留作后续迭代。
+
+**如实记录**：regex/app.js 与 index.html 在 03:14 被改（zh 文案 Regex Lab→正则可视化）发生在 L 已结束、reviewer-2 审阅中——按时间线这是 L 收尾回合的遗留写入（L 的 turn 在中断后补跑完成），非第三方改动；reviewer-2 以终版文件为准审阅，结论有效。
+
+## R3.4 测试套件整合（N）
+
+- 入口：`tests/run-all.mjs`——14 个套件（全站巡检 + ffmpeg + image + sqlite×4 + jq + graphviz + image-pro + pandoc + qrcode + regex + local-start）一条命令串跑，产出 `tests/report.json`（机器可读）+ `tests/report.txt`（人类可读），支持 `--only=a,b` 与 `--quiet`。README 复跑命令已更新。
+- Lead 亲自复跑结果见 ACCEPTANCE R3 章节。
+
+
+
+
+## R3 收尾记录（监督者代笔，2026-12-02 04:20 +08:00）
+
+本节由监督者（Muse）在验收核查后补记，因 DSH 侧收尾会话连续被上游中断、随后 WorkBuddy 模型对话进入限流窗口，无法再由 DSH 会话落盘。事实均经监督者逐项读回证据核对：
+
+- **收尾 Lead 链**：第 1 任（03:11 起，glm-5.3-flash）查明并修复 J 的 magick vendor x86/x64 混搭 LinkError 与 Canvas 回退 `decodeFile` 缺失，完成 image-pro i18n 接线并写好 `samples/verify-i18n.mjs`，回合以 REASON error 结束（TURN_MS 1077410）。第 2 任完成 i18n 逐页修复与四项 verify 复跑、建成测试套件并首跑 13/14（sqlite-ui 失败），回合被宿主中断、无结尾记录，其后台验收命令被转入后台成僵尸循环、占用 8201 端口。第 3 任查明僵尸问题并清理端口，回合再被上游中断（TURN_MS 367118）。其后第 4–6 任与 glm/kimi 最小探针自 03:46 起全部在 1.3–1.9 秒内 REASON error 空返回——WorkBuddy 模型对话限流窗口（账号级，glm-5.3-flash 与 kimi-k3-1 同信号；与 2026-11-30 两账号被限流数小时的先例同型），至 04:10 未恢复。
+- **sqlite-ui 最终根因（监督者定位）**：旧脚本 `samples/verify-sqlite-browser.mjs` 内置静态服务器 MIME 表缺 `.mjs`，R2 引入的模块 Worker（`sqlite-worker.mjs`）被浏览器以 MIME 拦截，页面初始化永不完成、运行按钮永不启用；僵尸进程占端口为叠加因素。修复：脚本 MIME 表补 `.mjs` / `.json` 两行（页面代码未动）。独立复跑 SUMMARY 全 true（SQL 4 行、CSV 导入 3 行含引号/逗号/中文、CSV/JSON 导出、无错误），全套件复跑 **14/14 全绿**（2026-12-02 04:16:06，报告 `tests/reports/run-all-2026-12-01T20-16-06.json`）。
+- **额度与模型口径**：免费墙出现于 2026-12-02 约 01:44–01:45（免费会话 1 秒级 REASON error 空返回）；hy4flash 付费档目录可见但 `session/model-unavailable`��桌面 profile 未启用该模型，未擅自改插件设置）；本轮付费段全程钉 `workbuddy/glm-5.3-flash`（x0.08），未切 deepseek-account。余额前值（R3 开工前最近读数）：# 1,018.51 / 燕子 1,012.00（2026-12-02 01:04:44 快照，01:38 整数复读 1,018 / 1,012）；其间含 R3 前期探针与失败会话开销。后值因模型限流窗口内插件账号页无法经 DSH 会话读取，待窗口恢复后补读，差值以补读为准。
+- **提交**：R3 功能提交与本记录的 hash 回填提交见 git log（远端 main 以监督者 VM 侧 ls-remote 核验为准）。

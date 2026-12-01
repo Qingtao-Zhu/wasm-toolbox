@@ -1,0 +1,21 @@
+WASM Toolbox 全量验收汇总  2026-12-01T20:16:06.187Z
+结果：14/14 通过（全绿）
+
+✅ PASS  site            2.1s  全站巡检（资源200/10卡/隐私/0错误）
+✅ PASS  i18n           29.4s  全站 i18n 验收（11页切换/reload/恢复）
+✅ PASS  ffmpeg          2.7s  ffmpeg 三功能（lavfi 自生成样例）
+✅ PASS  image           1.8s  图片压缩/互转（Canvas）
+✅ PASS  sqlite-node     0.4s  SQLite Node 层
+✅ PASS  sqlite-ui       1.8s  SQLite 浏览器 UI（SQL/CSV 导入导出）
+✅ PASS  sqlite-opfs     2.0s  SQLite OPFS 持久化（reload 保留）
+✅ PASS  jq              2.6s  jq 演练场（jq.wasm）
+✅ PASS  graphviz        1.9s  Graphviz（viz.js wasm）
+✅ PASS  image-pro       2.8s  高级图片（ImageMagick wasm + Canvas 回退）
+✅ PASS  pandoc          1.6s  文档转换（MD↔HTML/Docx 三路径）
+✅ PASS  qrcode          1.6s  二维码/条码（QR+Code128 往返）
+✅ PASS  regex           1.3s  正则可视化（匹配/分组树/铁路图）
+✅ PASS  local-start     1.5s  本地启动说明页
+
+--- 失败项输出尾部 ---
+
+机器可读报告：tests/reports/run-all-2026-12-01T20-16-06.json

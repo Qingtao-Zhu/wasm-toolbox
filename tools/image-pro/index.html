@@ -4,9 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>高级图片工具 · WASM Toolbox</title>
-  <meta name="description" content="浏览器本地裁剪、旋转、加边框、格式互转，支持多文件批量。" />
+  <meta name="description" content="ImageMagick (wasm) 本地裁剪、旋转、加边框、格式互转与 IM 独有能力，支持多文件批量；Canvas 自动回退。" />
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="../../assets/styles.css" />
+  <style>
+    .engine-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border, #ccc); white-space: nowrap;
+    }
+    .engine-badge[data-engine="magick"] { background: #e6f7ec; color: #1a7f4b; border-color: #7fd8a8; }
+    .engine-badge[data-engine="canvas"] { background: #fff4e0; color: #a05a00; border-color: #e8b96a; }
+    .engine-badge[data-engine="loading"] { background: #eef1f5; color: #556; border-color: #bbb; }
+    .engine-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .annotate-wrap { margin-top: 8px; }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -18,24 +30,29 @@
     <div class="crumb"><a href="../../index.html">工具箱</a> / 高级图片工具</div>
     <div class="tool-head">
       <div>
-        <h1>高级图片工具</h1>
-        <p>裁剪 x/y/w/h、旋转任意角度、加边框、PNG/JPG/WebP 互转；多文件逐张处理，结果可预览与下载。</p>
+        <h1 data-i18n="title">高级图片工具</h1>
+        <p data-i18n="subtitle">裁剪 x/y/w/h、旋转任意角度、加边框、PNG/JPG/WebP 互转；多文件逐张处理，结果可预览与下载。ImageMagick (wasm) 主引擎，Canvas 自动回退。</p>
       </div>
-      <div class="local-note">● 文件不出浏览器</div>
+      <div class="local-note">
+        <span id="engineBadge" class="engine-badge" data-engine="loading" title="当前处理引擎">
+          <span class="dot"></span><span id="engineText" data-i18n="engine.loading">引擎加载中…</span>
+        </span>
+        <span>● 文件不出浏览器</span>
+      </div>
     </div>
 
     <div class="grid-2">
       <section class="panel">
-        <h2>1. 选择图片</h2>
+        <h2 data-i18n="step1">1. 选择图片</h2>
         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="选择或拖放图片">
-          <strong>点击选择图片，或把图片拖到这里</strong>
-          <span>支持多选；支持浏览器可解码的 PNG / JPG / WebP 等格式</span>
+          <strong data-i18n="dropTitle">点击选择图片，或把图片拖到这里</strong>
+          <span data-i18n="dropHint">支持多选；支持浏览器可解码的 PNG / JPG / WebP 等格式</span>
         </div>
         <input id="fileInput" type="file" accept="image/*" multiple hidden />
-        <div id="fileMeta" class="file-meta">尚未选择文件。</div>
+        <div id="fileMeta" class="file-meta" data-i18n="noFiles">尚未选择文件。</div>
         <div class="btn-row">
-          <button id="sampleBtn" class="btn secondary" type="button">填入样例</button>
-          <button id="clearBtn" class="btn secondary" type="button">清空文件</button>
+          <button id="sampleBtn" class="btn secondary" type="button" data-i18n="sampleBtn">填入样例</button>
+          <button id="clearBtn" class="btn secondary" type="button" data-i18n="clearBtn">清空文件</button>
         </div>
         <div id="sourceTableWrap" class="table-wrap" hidden>
           <table>
@@ -46,39 +63,53 @@
       </section>
 
       <section class="panel">
-        <h2>2. 编辑参数</h2>
+        <h2 data-i18n="step2">2. 编辑参数</h2>
         <label class="field">
-          <span><input id="cropEnabled" type="checkbox" /> 启用裁剪（x/y 从左上角起算）</span>
+          <span><input id="cropEnabled" type="checkbox" /> <span data-i18n="cropEnable">启用裁剪（x/y 从左上角起算）</span></span>
         </label>
         <div class="grid-2">
-          <label class="field"><span>x</span><input id="cropX" type="number" min="0" step="1" value="0" /></label>
-          <label class="field"><span>y</span><input id="cropY" type="number" min="0" step="1" value="0" /></label>
-          <label class="field"><span>宽度 w（0=到右边）</span><input id="cropW" type="number" min="0" step="1" value="0" /></label>
-          <label class="field"><span>高度 h（0=到下边）</span><input id="cropH" type="number" min="0" step="1" value="0" /></label>
+          <label class="field"><span data-i18n="cropX">x</span><input id="cropX" type="number" min="0" step="1" value="0" /></label>
+          <label class="field"><span data-i18n="cropY">y</span><input id="cropY" type="number" min="0" step="1" value="0" /></label>
+          <label class="field"><span data-i18n="cropW">宽度 w（0=到右边）</span><input id="cropW" type="number" min="0" step="1" value="0" /></label>
+          <label class="field"><span data-i18n="cropH">高度 h（0=到下边）</span><input id="cropH" type="number" min="0" step="1" value="0" /></label>
         </div>
         <label class="field">
-          <span>旋转角度（度，支持小数；正值为顺时针）</span>
+          <span data-i18n="rotate">旋转角度（度，支持小数；正值为顺时针）</span>
           <input id="rotate" type="number" step="any" value="0" />
         </label>
         <div class="grid-2">
-          <label class="field"><span>边框颜色</span><input id="borderColor" type="color" value="#ffffff" /></label>
-          <label class="field"><span>边框宽度（px，每侧）</span><input id="borderWidth" type="number" min="0" step="1" value="0" /></label>
+          <label class="field"><span data-i18n="borderColor">边框颜色</span><input id="borderColor" type="color" value="#ffffff" /></label>
+          <label class="field"><span data-i18n="borderWidth">边框宽度（px，每侧）</span><input id="borderWidth" type="number" min="0" step="1" value="0" /></label>
         </div>
         <label class="field">
-          <span>目标格式</span>
+          <span data-i18n="format">目标格式</span>
           <select id="format">
-            <option value="image/webp">WebP（推荐）</option>
-            <option value="image/jpeg">JPG（无透明通道）</option>
-            <option value="image/png">PNG（无损）</option>
+            <option value="image/webp" data-i18n="formatWebp">WebP（推荐）</option>
+            <option value="image/jpeg" data-i18n="formatJpg">JPG（无透明通道）</option>
+            <option value="image/png" data-i18n="formatPng">PNG（无损）</option>
           </select>
         </label>
         <label class="field">
-          <span>质量 <b id="qualityValue">0.92</b>（PNG 忽略）</span>
+          <span><span data-i18n="quality">质量</span> <b id="qualityValue">0.92</b>（PNG 忽略）</span>
           <input id="quality" type="range" min="0.1" max="1" step="0.01" value="0.92" />
+        </label>
+        <label class="field">
+          <span data-i18n="imExtra">ImageMagick 独有能力（Canvas 回退时不生效）</span>
+          <select id="imExtra">
+            <option value="none" data-i18n="imNone">不使用</option>
+            <option value="gray" data-i18n="imGray">色彩空间转换：sRGB → Gray</option>
+            <option value="erode" data-i18n="imErode">形态学：erode（腐蚀）</option>
+            <option value="dilate" data-i18n="imDilate">形态学：dilate（膨胀）</option>
+            <option value="annotate" data-i18n="imAnnotate">文字注释 annotate</option>
+          </select>
+        </label>
+        <label id="annotateTextWrap" class="field annotate-wrap" hidden>
+          <span data-i18n="annotateText">注释文字</span>
+          <input id="annotateText" type="text" maxlength="60" placeholder="IMAGE MAGICK" value="IMAGE MAGICK" />
         </label>
         <div id="paramHint" class="hint"></div>
         <div class="btn-row">
-          <button id="runBtn" class="btn" type="button" disabled>开始处理</button>
+          <button id="runBtn" class="btn" type="button" disabled data-i18n="runBtn">开始处理</button>
         </div>
         <div class="progress-wrap">
           <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
@@ -88,11 +119,11 @@
     </div>
 
     <section class="panel">
-      <h2>3. 处理结果</h2>
+      <h2 data-i18n="step3">3. 处理结果</h2>
       <div class="grid-2">
-        <div><div id="resultBox" class="result-box"><div class="result-placeholder">处理后在这里预览。</div></div></div>
+        <div><div id="resultBox" class="result-box"><div class="result-placeholder" data-i18n="resultPlaceholder">处理后在这里预览。</div></div></div>
         <div>
-          <div id="resultInfo" class="hint">尚无结果。</div>
+          <div id="resultInfo" class="hint" data-i18n="noResult">尚无结果。</div>
           <div id="resultTableWrap" class="table-wrap" hidden>
             <table>
               <thead><tr><th>文件</th><th>输出尺寸</th><th>大小</th><th>下载</th></tr></thead>
@@ -100,16 +131,18 @@
             </table>
           </div>
           <div class="btn-row">
-            <button id="downloadAllBtn" class="btn secondary" type="button" disabled>全部下载（逐张触发）</button>
+            <button id="downloadAllBtn" class="btn secondary" type="button" disabled data-i18n="downloadAll">全部下载（逐张触发）</button>
           </div>
           <div id="log" class="log" hidden></div>
         </div>
       </div>
     </section>
 
-    <p class="hint">实现：浏览器本地 Canvas（drawImage + toBlob），无 wasm、无外部依赖、无网络请求。样例按钮只读取只读样例 <code>../../samples/sample.png</code>。</p>
+    <p class="hint">实现：主引擎 <code>@imagemagick/magick-wasm 0.0.46</code>（wasm 本地托管于 <code>./vendor/magick.wasm</code>，约 15.9 MB，零外链）；初始化失败自动回退 Canvas（drawImage + toBlob）。样例按钮只读取只读样例 <code>../../samples/sample.png</code>。</p>
   </main>
 
   <script type="module" src="./app.js"></script>
+  <script type="module" src="../../assets/lang-switch.js"></script>
+  <script type="module" src="./bridge-i18n.mjs"></script>
 </body>
 </html>

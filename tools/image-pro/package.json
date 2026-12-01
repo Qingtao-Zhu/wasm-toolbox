@@ -1,0 +1,15 @@
+{
+  "name": "image-pro",
+  "version": "1.0.0",
+  "description": "纯浏览器本地高级图片处理：裁剪（x/y/w/h）、旋转（任意角度）、加边框（颜色+宽度）、PNG/JPG/WebP 互转，支持多文件逐张处理、进度、预览与下载。图片全程留在浏览器，不开 wasm、不发网络请求、无外部资源引用。",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@imagemagick/magick-wasm": "^0.0.46",
+    "esbuild": "^0.28.2"
+  }
+}

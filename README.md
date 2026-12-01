@@ -2,7 +2,9 @@
 
 浏览器端本地工具箱：把经典命令行引擎用 WebAssembly 搬进浏览器。文件全程留在本机浏览器处理，不上传服务器。
 
-> 当前进度：v1（ffmpeg / 图片转换 / SQLite）已完成；R2（jq / Graphviz / 高级图片 / OPFS / 启动说明页）见 `PROGRESS.md` 的 R2 章节与 `ACCEPTANCE.md` 的 R2 章节。
+> 当前进度：v1 / R2 已完成；R3（Pandoc 文档转换 / ImageMagick 真 wasm 升级 / 二维码条码 / 正则可视化 / 全站中英 i18n / 统一测试套件）已完成，见 `PROGRESS.md` 与 `ACCEPTANCE.md` 的 R3 章节。当前首页 **10 张工具卡**（9 个工具 + 1 个启动说明页）。
+>
+> 一键复跑全部验收：`node tests/run-all.mjs`（逐工具 verify + 全站巡检 + i18n 验收，汇总报告落 `tests/`）。
 
 ## 打开方式（推荐）
 
@@ -25,15 +27,23 @@ D:\wasm-toolbox\
 ├─ README.md
 ├─ assets\
 │  ├─ styles.css           全站样式 + 工具页通用类
+│  ├─ i18n.js              i18n 共享模块（SHARED_DICT + t/setLang/applyI18n，localStorage 键 wb-lang）
+│  ├─ lang-switch.js       语言切换控件（注入每页顶栏，中英切换）
 │  └─ app.js               读 tools/registry.js 渲染首页卡片
+├─ tests\
+│  ├─ run-all.mjs          一键复跑全部验收（R3 测试套件入口）
+│  └─ reports\             汇总报告（JSON + 人类可读摘要各一份）
 └─ tools\
-   ├─ registry.js          工具注册表：TOOLS 数组，一个工具一条
+   ├─ registry.js          工具注册表：TOOLS 数组，一个工具一条（10 条）
    ├─ ffmpeg\index.html    FFmpeg 视频工具（ffmpeg.wasm）
    ├─ image\index.html     图片压缩与格式转换（Canvas）
    ├─ sqlite\index.html    SQLite Playground（sqlite-wasm，OPFS 持久化可选）
    ├─ jq\index.html        jq 演练场（jq.wasm，实时求值）
    ├─ graphviz\index.html  Graphviz 画图（viz.js wasm，DOT → SVG）
-   ├─ image-pro\index.html 高级图片工具（裁剪/旋转/边框/格式互转/批量）
+   ├─ image-pro\index.html 高级图片工具（ImageMagick wasm 主引擎 + Canvas 回退）
+   ├─ pandoc\index.html    文档转换（MD ↔ HTML / Docx，marked+docx+turndown）
+   ├─ qrcode\index.html    二维码 / 条码（qrcode + bwip-js 生成，zxing 识别）
+   ├─ regex\index.html     正则可视化（匹配高亮 + 分组树 + 铁路图）
    └─ local-start\index.html 本地一键启动说明页
 ```
 

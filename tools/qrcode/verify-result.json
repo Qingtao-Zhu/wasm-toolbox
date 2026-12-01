@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "page": "http://127.0.0.1:8211/tools/qrcode/index.html",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "port": 8211,
+  "qrRoundtrip": {
+    "input": "wasm-toolbox-round3",
+    "generatedPngBytes": 3406,
+    "recognized": {
+      "text": "wasm-toolbox-round3",
+      "format": "QR_CODE",
+      "formatName": "QR Code"
+    },
+    "textMatch": true,
+    "formatMatch": true
+  },
+  "code128Roundtrip": {
+    "input": "WB3-CODE128",
+    "generatedPngBytes": 4242,
+    "recognized": {
+      "text": "WB3-CODE128",
+      "format": "CODE_128",
+      "formatName": "Code128"
+    },
+    "textMatch": true,
+    "formatMatch": true
+  },
+  "download": {
+    "path": "D:\\wasm-toolbox\\tools\\qrcode\\_verify_out\\qrcode.png",
+    "bytes": 3406,
+    "magic": "89504e470d0a1a0a"
+  },
+  "dragFileRoundtrip": {
+    "fileName": "drop-qr.png",
+    "fileBytes": 3406,
+    "recognized": {
+      "text": "wasm-toolbox-round3",
+      "format": "QR_CODE",
+      "formatName": "QR Code"
+    }
+  },
+  "engineBadge": "引擎加载中…",
+  "vendorBytes": 1449841,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "steps": [
+    {
+      "name": "静态服务器",
+      "detail": "127.0.0.1:8211 已启动，根目录 D:\\wasm-toolbox"
+    },
+    {
+      "name": "引擎加载",
+      "detail": "引擎加载中…"
+    },
+    {
+      "name": "QR 生成",
+      "detail": "3406 字节（canvas.toBlob 真实输出）"
+    },
+    {
+      "name": "QR 往返识别",
+      "detail": "text=wasm-toolbox-round3 · format=QR_CODE"
+    },
+    {
+      "name": "PNG 下载",
+      "detail": "3406 字节，magic=89504e470d0a1a0a"
+    },
+    {
+      "name": "Code128 生成",
+      "detail": "4242 字节"
+    },
+    {
+      "name": "Code128 往返识别",
+      "detail": "text=WB3-CODE128 · format=CODE_128"
+    },
+    {
+      "name": "文件选择路径",
+      "detail": "[QR Code] wasm-toolbox-round3"
+    },
+    {
+      "name": "vendor 本地打包",
+      "detail": "1449841 字节"
+    }
+  ],
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0
+}

@@ -10,60 +10,62 @@
 <body>
   <header class="topbar">
     <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
-    <nav class="nav"><a href="../../index.html">返回工具列表</a></nav>
+    <nav class="nav"><a href="../../index.html" data-i18n="common.back">返回工具列表</a></nav>
   </header>
 
   <main class="container tool-page">
-    <div class="crumb"><a href="../../index.html">首页</a> / 本地一键启动</div>
+    <div class="crumb"><a href="../../index.html" data-i18n="common.back">首页</a> / <span data-i18n="ls.title">本地一键启动</span></div>
     <div class="tool-head">
       <div>
-        <h1>本地一键启动</h1>
-        <p>所有工具都是纯前端本地页面；必须通过本地 HTTP 服务器打开，不能双击 index.html 用 file:// 访问。</p>
+        <h1 data-i18n="ls.title">本地一键启动</h1>
+        <p data-i18n="ls.desc">所有工具都是纯前端本地页面；必须通过本地 HTTP 服务器打开，不能双击 index.html 用 file:// 访问。</p>
       </div>
-      <span class="local-note">无 CDN · 文件不出浏览器</span>
+      <span class="local-note" data-i18n="ls.badge">无 CDN · 文件不出浏览器</span>
     </div>
 
     <section class="panel">
-      <h2>为什么双击 index.html 打不开</h2>
-      <p>页面使用 ES Modules（<code>&lt;script type="module"&gt;</code>）与 <code>fetch()</code> 加载本地 wasm / JS 模块。浏览器的同源策略把 <code>file://</code> 当成不透明来源（opaque origin），因此会拦截模块与资源加载。</p>
-      <p>常见报错形态：</p>
-      <pre><code>Access to script at 'file:///D:/wasm-toolbox/tools/sqlite/app.js' from origin 'null'
+      <h2 data-i18n="ls.whyTitle">为什么双击 index.html 打不开</h2>
+      <p data-i18n="ls.whyBody">页面使用 ES Modules（<code>&lt;script type="module"&gt;</code>）与 <code>fetch()</code> 加载本地 wasm / JS 模块。浏览器的同源策略把 <code>file://</code> 当成不透明来源（opaque origin），因此会拦截模块与资源加载。</p>
+      <p data-i18n="ls.whyForms">常见报错形态：</p>
+      <pre data-i18n-skip><code>Access to script at 'file:///D:/wasm-toolbox/tools/sqlite/app.js' from origin 'null'
 has been blocked by CORS policy: Cross origin requests are only supported
 for protocol schemes: http, data, isolated-app, chrome-extension, chrome, https, chrome-untrusted.
 
 Failed to load resource: net::ERR_FAILED
 Uncaught (in promise) TypeError: Failed to fetch dynamically imported module:
 file:///D:/wasm-toolbox/tools/sqlite/app.js</code></pre>
-      <p class="hint">本地服务器给页面一个 <code>http://localhost</code> 来源，模块与 wasm 才能按同源策略正常加载。</p>
+      <p class="hint" data-i18n="ls.whyHint">本地服务器给页面一个 <code>http://localhost</code> 来源，模块与 wasm 才能按同源策略正常加载。</p>
     </section>
 
     <section class="panel">
-      <h2>普通模式：一条命令启动</h2>
-      <p>在 <strong>项目根目录</strong> <code>D:\wasm-toolbox</code> 打开 PowerShell / CMD，执行：</p>
-      <pre><code>cd /d D:\wasm-toolbox
+      <h2 data-i18n="ls.normalTitle">普通模式：一条命令启动</h2>
+      <p><span data-i18n="ls.normalIn">在 </span><strong data-i18n="ls.normalRoot">项目根目录</strong> <code data-i18n-skip>D:\wasm-toolbox</code><span data-i18n="ls.normalRun"> 打开 PowerShell / CMD，执行：</span></p>
+      <pre data-i18n-skip><code>cd /d D:\wasm-toolbox
 python -m http.server 8080</code></pre>
-      <p>浏览器访问：<code>http://localhost:8080/</code>，在工具列表里选择需要的工具；SQLite 也可以直接访问 <code>http://localhost:8080/tools/sqlite/index.html</code>。</p>
-      <p class="hint">说明：<code>python -m http.server</code> 是 Python 自带模块，无需 pip 安装包、无需联网。PowerShell 不支持 <code>cd /d</code> 时改用 <code>Set-Location 'D:\wasm-toolbox'</code>。普通模式下 SQLite 使用内存库，刷新页面数据清空。</p>
+      <p><span data-i18n="ls.normalVisit1">浏览器访问：</span><code data-i18n-skip>http://localhost:8080/</code><span data-i18n="ls.normalVisit2">，在工具列表里选择需要的工具；SQLite 也可以直接访问 </span><code data-i18n-skip>http://localhost:8080/tools/sqlite/index.html</code><span data-i18n="ls.normalVisit3">。</span></p>
+      <p class="hint" data-i18n="ls.normalHint">说明：<code>python -m http.server</code> 是 Python 自带模块，无需 pip 安装包、无需联网。PowerShell 不支持 <code>cd /d</code> 时改用 <code>Set-Location 'D:\wasm-toolbox'</code>。普通模式下 SQLite 使用内存库，刷新页面数据清空。</p>
     </section>
 
     <section class="panel">
-      <h2>OPFS 高级启动：SQLite 持久库</h2>
-      <p>OPFS VFS 需要浏览器启用 <code>SharedArrayBuffer</code>，要求服务器返回 COOP / COEP 响应头。SQLite 工具目录提供专用服务器（端口 8082）：</p>
-      <pre><code>cd /d D:\wasm-toolbox
+      <h2 data-i18n="ls.opfsTitle">OPFS 高级启动：SQLite 持久库</h2>
+      <p data-i18n="ls.opfsBody">OPFS VFS 需要浏览器启用 <code>SharedArrayBuffer</code>，要求服务器返回 COOP / COEP 响应头。SQLite 工具目录提供专用服务器（端口 8082）：</p>
+      <pre data-i18n-skip><code>cd /d D:\wasm-toolbox
 node tools/sqlite/serve-opfs.mjs</code></pre>
-      <p>浏览器访问：<code>http://localhost:8082/</code>。页面会显示「OPFS 持久库」，建表 / 插入后刷新页面数据仍在。</p>
-      <p class="hint">如果该服务器没有返回 <code>Cross-Origin-Opener-Policy: same-origin</code> 与 <code>Cross-Origin-Embedder-Policy: require-corp</code>，页面会明确提示 OPFS 不可用并回退到内存库，不会假装持久化。</p>
+      <p><span data-i18n="ls.opfsVisit1">浏览器访问：</span><code data-i18n-skip>http://localhost:8082/</code><span data-i18n="ls.opfsVisit2">。页面会显示「OPFS 持久库」，建表 / 插入后刷新页面数据仍在。</span></p>
+      <p class="hint" data-i18n="ls.opfsHint">如果该服务器没有返回 <code>Cross-Origin-Opener-Policy: same-origin</code> 与 <code>Cross-Origin-Embedder-Policy: require-corp</code>，页面会明确提示 OPFS 不可用并回退到内存库，不会假装持久化。</p>
     </section>
 
     <section class="panel">
-      <h2>离线与隐私</h2>
+      <h2 data-i18n="ls.privacyTitle">离线与隐私</h2>
       <ul>
-        <li>所有 wasm 引擎文件都随项目放在本地 <code>vendor/</code>，页面代码没有任何 CDN / 外链引用。</li>
-        <li>CSV / 文本内容只在浏览器里解析与处理，文件不上传到任何服务器。</li>
-        <li>普通模式的数据仅存在页面内存；OPFS 模式的数据存在浏览器当前的 Origin（<code>http://localhost:8082</code>）专属 OPFS 区域。</li>
-        <li>本地服务器只提供静态文件，没有账号、采集、外发逻辑；可以断网使用。</li>
+        <li data-i18n="ls.priv1">所有 wasm 引擎文件都随项目放在本地 <code>vendor/</code>，页面代码没有任何 CDN / 外链引用。</li>
+        <li data-i18n="ls.priv2">CSV / 文本内容只在浏览器里解析与处理，文件不上传到任何服务器。</li>
+        <li data-i18n="ls.priv3">普通模式的数据仅存在页面内存；OPFS 模式的数据存在浏览器当前的 Origin（<code>http://localhost:8082</code>）专属 OPFS 区域。</li>
+        <li data-i18n="ls.priv4">本地服务器只提供静态文件，没有账号、采集、外发逻辑；可以断网使用。</li>
       </ul>
     </section>
   </main>
+  <script type="module" src="../../assets/lang-switch.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

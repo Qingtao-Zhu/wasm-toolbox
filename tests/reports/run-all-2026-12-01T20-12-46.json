@@ -1,0 +1,151 @@
+{
+  "ranAt": "2026-12-01T20:12:46.331Z",
+  "node": "v24.18.0",
+  "root": "D:\\wasm-toolbox",
+  "total": 14,
+  "passCount": 13,
+  "failCount": 1,
+  "allGreen": false,
+  "results": [
+    {
+      "id": "site",
+      "label": "全站巡检（资源200/10卡/隐私/0错误）",
+      "cmd": "node samples/verify-site.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 2476,
+      "tail": "resource failures: none\nhome cards: 10 ./tools/ffmpeg/index.html | ./tools/image/index.html | ./tools/sqlite/index.html | ./tools/jq/index.html | ./tools/graphviz/index.html | ./tools/image-pro/index.html | ./tools/pandoc/index.html | ./tools/qrcode/index.html | ./tools/regex/index.html | ./tools/local-start/index.html\nprivacy badge: 文件不出浏览器：所有处理都在本地完成\nconsole errors: none\nSUMMARY {\"all200\":true,\"cards10\":true,\"privacy\":true,\"noErrors\":true}\n",
+      "startedAt": "2026-12-01T20:10:52.917Z"
+    },
+    {
+      "id": "i18n",
+      "label": "全站 i18n 验收（11页切换/reload/恢复）",
+      "cmd": "node samples/verify-i18n.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 29417,
+      "tail": "PASS jq  zh:true en:true reload-persist:true zh-back:true\nPASS image  zh:true en:true reload-persist:true zh-back:true\nPASS sqlite  zh:true en:true reload-persist:true zh-back:true\nPASS graphviz  zh:true en:true reload-persist:true zh-back:true\nPASS image-pro  zh:true en:true reload-persist:true zh-back:true\nPASS pandoc  zh:true en:true reload-persist:true zh-back:true\nPASS qrcode  zh:true en:true reload-persist:true zh-back:true\nPASS regex  zh:true en:true reload-persist:true zh-back:true\nPASS local-start  zh:true en:true reload-persist:true zh-back:true\nconsole errors: none\nSUMMARY {\"pages\":10,\"allOk\":true}\n",
+      "startedAt": "2026-12-01T20:10:55.394Z"
+    },
+    {
+      "id": "ffmpeg",
+      "label": "ffmpeg 三功能（lavfi 自生成样例）",
+      "cmd": "node tools/ffmpeg/_browser_test.js",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 2709,
+      "tail": "[04:11:27] ffmpeg: vendor_id       : [0][0][0][0]\n[04:11:27] ffmpeg: encoder         : Lavc59.37.100 libmp3lame\n[04:11:27] ffmpeg: size=      29kB time=00:00:01.77 bitrate= 132.3kbits/s speed=45.7x\n[04:11:27] ffmpeg: size=      33kB time=00:00:02.03 bitrate= 131.8kbits/s speed=50.1x\n[04:11:27] ffmpeg: video:0kB audio:32kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 1.699073%\n[04:11:27] ffmpeg: Aborted()\n[04:11:27] 执行结束，读取输出：output.mp3\n[04:11:27] 完成，输出大小：32.8 KB\n\nPAGE ERRORS: none\nSUMMARY: {\"gif\":true,\"compress\":true,\"audio\":true}\n",
+      "startedAt": "2026-12-01T20:11:24.811Z"
+    },
+    {
+      "id": "image",
+      "label": "图片压缩/互转（Canvas）",
+      "cmd": "node samples/verify-image.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1750,
+      "tail": "rows: 2\nprogress: 完成：成功 2 张，失败 0 张。\nlog tail: 新增 2 个文件，当前共 2 个。✓ sample.png：640×360 → 640×360，3.7 KB → 5.5 KB，压缩率 -47.5%✓ sample.jpg：640×360 → 640×360，20.5 KB → 5.6 KB，压缩率 72.9%\nwebp bytes: 5608 isWebP: true\njpg bytes: 13596 isJPEG: true\npage errors: none\nSUMMARY {\"multiFile\":true,\"webp\":true,\"jpg\":true,\"noErrors\":true}\n",
+      "startedAt": "2026-12-01T20:11:27.520Z"
+    },
+    {
+      "id": "sqlite-node",
+      "label": "SQLite Node 层",
+      "cmd": "node tools/sqlite/verify-node.mjs && node tools/sqlite/verify-csv.mjs && node tools/sqlite/verify-import.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 425,
+      "tail": "      \"张三\",\n      \"含,逗号\",\n      88\n    ],\n    [\n      \"Bob\",\n      \"line1\\nline2\",\n      78\n    ]\n  ]\n}\n",
+      "startedAt": "2026-12-01T20:11:29.270Z"
+    },
+    {
+      "id": "sqlite-ui",
+      "label": "SQLite 浏览器 UI（SQL/CSV 导入导出）",
+      "cmd": "node samples/verify-sqlite-browser.mjs",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 61083,
+      "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForFunction: Timeout 60000ms exceeded.\r\n    at D:\\wasm-toolbox\\samples\\verify-sqlite-browser.mjs:38:14 {\r\n  log: [],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.18.0\r\n",
+      "startedAt": "2026-12-01T20:11:29.695Z"
+    },
+    {
+      "id": "sqlite-opfs",
+      "label": "SQLite OPFS 持久化（reload 保留）",
+      "cmd": "node tools/sqlite/verify-opfs-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 2049,
+      "tail": "  \"hintAfter\": \"持久模式：数据库保存在浏览器 OPFS（/wasm-toolbox.sqlite3（VFS opfs，Worker 线程））；刷新页面后数据仍在。\",\n  \"rowsBeforeReload\": 3,\n  \"rowsAfterReload\": 3,\n  \"persisted\": true,\n  \"setupProgress\": \"SQL 执行完成：3 条语句，1 行结果\",\n  \"afterProgress\": \"SQL 执行完成：1 条语句，1 行结果\",\n  \"logExcerpt\": \"日志：\\n[04:12:32] Worker 加载 ./vendor/sqlite3.js 与 ./vendor/sqlite-wasm.wasm\\n[04:12:32] 能力检测：{\\\"crossOriginIsolated\\\":true,\\\"sharedArrayBuffer\\\":true,\\\"storageManager\\\":true,\\\"fileSystemHandle\\\":true,\\\"worker\\\":true,\\\"syncAccessHandleMainThread\\\":false,\\\"opfs\\\":true,\\\"opfsVfs\\\":true}\\n[04:12:32] Worker 存储初始化：mode=opfs; detail=/wasm-toolbox.sqlite3（VFS opfs，Worker 线程）; vfs=unix-none,opfs-wl,opfs,memdb,kvvfs,unix-excl,unix-dotfile,unix\\n[04:12:32] SQL 执行成功：1 条语句，返回 1 行。\",\n  \"consoleErrors\": [],\n  \"pageErrors\": [],\n  \"serverLog\": \"SQLite OPFS server ready: http://127.0.0.1:8082/\\nHeaders: COOP=same-origin, COEP=require-corp (SharedArrayBuffer enabled)\\n\"\n}\n",
+      "startedAt": "2026-12-01T20:12:30.778Z"
+    },
+    {
+      "id": "jq",
+      "label": "jq 演练场（jq.wasm）",
+      "cmd": "node tools/jq/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 2554,
+      "tail": "    },\n    {\n      \"name\": \"错误定位\",\n      \"detail\": \"第 1 行，第 35 列；syntax error, unexpected end of file, expecting '}' at <top-level>\"\n    },\n    {\n      \"name\": \"wasm 本地文件\",\n      \"detail\": \"928824 字节，magic=00 61 73 6d 01 00 00 00\"\n    }\n  ]\n}\n",
+      "startedAt": "2026-12-01T20:12:32.827Z"
+    },
+    {
+      "id": "graphviz",
+      "label": "Graphviz（viz.js wasm）",
+      "cmd": "node tools/graphviz/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1933,
+      "tail": "  \"svgOutputBytes\": 3149,\n  \"chineseLabelsPassed\": true,\n  \"downloadBytes\": 3149,\n  \"errorText\": \"解析错误：syntax error in line 1 near '}'\",\n  \"pageErrorCount\": 0,\n  \"consoleErrorCount\": 0,\n  \"externalRequestCount\": 0,\n  \"wasmBytes\": 1004108,\n  \"wasmMagic\": \"0061736d01000000\"\n}\n完整证据：D:\\wasm-toolbox\\tools\\graphviz\\verify-result.json\n",
+      "startedAt": "2026-12-01T20:12:35.381Z"
+    },
+    {
+      "id": "image-pro",
+      "label": "高级图片（ImageMagick wasm + Canvas 回退）",
+      "cmd": "node tools/image-pro/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 2790,
+      "tail": "      \"width\": 380,\n      \"height\": 660\n    },\n    \"dimsOk\": true,\n    \"logHasCanvasTag\": true\n  },\n  \"ok\": true,\n  \"pageErrorCount\": 0,\n  \"consoleErrorCount\": 0,\n  \"httpErrorCount\": 0\n}\n",
+      "startedAt": "2026-12-01T20:12:37.314Z"
+    },
+    {
+      "id": "pandoc",
+      "label": "文档转换（MD↔HTML/Docx 三路径）",
+      "cmd": "node tools/pandoc/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1706,
+      "tail": "    },\n    \"ok\": true\n  },\n  \"pageErrors\": [],\n  \"consoleErrors\": [],\n  \"httpErrors\": [],\n  \"ok\": true,\n  \"pageErrorCount\": 0,\n  \"consoleErrorCount\": 0,\n  \"httpErrorCount\": 0\n}\n",
+      "startedAt": "2026-12-01T20:12:40.104Z"
+    },
+    {
+      "id": "qrcode",
+      "label": "二维码/条码（QR+Code128 往返）",
+      "cmd": "node tools/qrcode/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1706,
+      "tail": "      \"name\": \"文件选择路径\",\n      \"detail\": \"[QR Code] wasm-toolbox-round3\"\n    },\n    {\n      \"name\": \"vendor 本地打包\",\n      \"detail\": \"1449841 字节\"\n    }\n  ],\n  \"consoleErrorCount\": 0,\n  \"pageErrorCount\": 0\n}\n",
+      "startedAt": "2026-12-01T20:12:41.810Z"
+    },
+    {
+      "id": "regex",
+      "label": "正则可视化（匹配/分组树/铁路图）",
+      "cmd": "node tools/regex/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1226,
+      "tail": "  \"alternationTexts\": [\n    \"cats\",\n    \"dogs\",\n    \"cats\",\n    \"dog\"\n  ],\n  \"pageErrorCount\": 0,\n  \"consoleErrorCount\": 0,\n  \"externalRequestCount\": 0\n}\n完整证据：D:\\wasm-toolbox\\tools\\regex\\verify-result.json\n",
+      "startedAt": "2026-12-01T20:12:43.516Z"
+    },
+    {
+      "id": "local-start",
+      "label": "本地启动说明页",
+      "cmd": "node tools/local-start/verify-page.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1589,
+      "tail": "  \"mentionsPrivacy\": true,\n  \"externalRefs\": [],\n  \"codeBlocks\": [\n    \"Access to script at 'file:///D:/wasm-toolbox/tools/sqlite/app.js' from origin 'null'\\nhas been blocked by CORS policy: Cross origin requests are only supported\\nfor protocol schemes: http, data, isolated-app, chrome-extension, chrome, https, chrome-untrusted.\\n\\nFailed to load resource: net::ERR_FAILED\\nUncaught (in promise) TypeError: Failed to fetch dynamically imported module:\\nfile:///D:/wasm-toolbox/tools/sqlite/app.js\",\n    \"cd /d D:\\\\wasm-toolbox\\npython -m http.server 8080\",\n    \"cd /d D:\\\\wasm-toolbox\\nnode tools/sqlite/serve-opfs.mjs\"\n  ],\n  \"consoleErrors\": [],\n  \"screenshot\": \"tools/local-start/preview.png\",\n  \"ok\": true\n}\n",
+      "startedAt": "2026-12-01T20:12:44.742Z"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+﻿{
+    "name":  "pandoc",
+    "version":  "1.0.0",
+    "description":  "",
+    "main":  "index.js",
+    "scripts":  {
+                    "test":  "echo \"Error: no test specified\" \u0026\u0026 exit 1"
+                },
+    "keywords":  [
+
+                 ],
+    "type":  "commonjs",
+    "dependencies":  {
+                         "docx":  "^9.16.2",
+                         "fflate":  "^0.8.3",
+                         "marked":  "^18.4.0",
+                         "turndown":  "^7.2.5",
+                         "turndown-plugin-gfm":  "^1.0.2"
+                     }
+}

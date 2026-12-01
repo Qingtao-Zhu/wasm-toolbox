@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch({
     executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     headless: true,
-    args: ['--no-sandbox', '--disable-dev-shm-usage']
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-proxy-server']
   });
   const page = await browser.newPage();
   const pageErrors = [];

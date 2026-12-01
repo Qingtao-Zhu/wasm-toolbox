@@ -1,0 +1,199 @@
+{
+  "ranAt": "2026-12-01T20:16:04.206Z",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "url": "http://127.0.0.1:8212/tools/regex/index.html",
+  "port": 8212,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "externalRequests": [],
+  "checks": {
+    "toolReady": true,
+    "datePattern": {
+      "pattern": "(\\d{4})-(0[1-9]|1[0-2])-([0-2]\\d|3[01])",
+      "flags": "g",
+      "matchCount": 3,
+      "matches": [
+        {
+          "text": "2026-12-02",
+          "index": 0,
+          "g1": "2026",
+          "g2": "12",
+          "g3": "02"
+        },
+        {
+          "text": "2027-06-07",
+          "index": 13,
+          "g1": "2027",
+          "g2": "06",
+          "g3": "07"
+        },
+        {
+          "text": "2028-01-31",
+          "index": 45,
+          "g1": "2028",
+          "g2": "01",
+          "g3": "31"
+        }
+      ]
+    },
+    "highlight": {
+      "matchCount": 3,
+      "groupCount": 9,
+      "matchTexts": [
+        {
+          "badge": "0",
+          "start": 0,
+          "end": 10,
+          "text": "2026-12-02"
+        },
+        {
+          "badge": "0",
+          "start": 13,
+          "end": 23,
+          "text": "2027-06-07"
+        },
+        {
+          "badge": "0",
+          "start": 45,
+          "end": 55,
+          "text": "2028-01-31"
+        }
+      ],
+      "groupTexts": [
+        {
+          "badge": "1",
+          "text": "2026",
+          "matchIndex": "0"
+        },
+        {
+          "badge": "2",
+          "text": "12",
+          "matchIndex": "0"
+        },
+        {
+          "badge": "3",
+          "text": "02",
+          "matchIndex": "0"
+        },
+        {
+          "badge": "1",
+          "text": "2027",
+          "matchIndex": "1"
+        },
+        {
+          "badge": "2",
+          "text": "06",
+          "matchIndex": "1"
+        },
+        {
+          "badge": "3",
+          "text": "07",
+          "matchIndex": "1"
+        },
+        {
+          "badge": "1",
+          "text": "2028",
+          "matchIndex": "2"
+        },
+        {
+          "badge": "2",
+          "text": "01",
+          "matchIndex": "2"
+        },
+        {
+          "badge": "3",
+          "text": "31",
+          "matchIndex": "2"
+        }
+      ]
+    },
+    "groupTree": {
+      "nodeCount": 22,
+      "capBadges": [
+        "1",
+        "2",
+        "3"
+      ],
+      "capChipTexts": [
+        "(...) #1",
+        "(...) #2",
+        "(...) #3"
+      ],
+      "altChips": 2
+    },
+    "railroad": {
+      "hasSvg": true,
+      "rectCount": 15,
+      "pathCount": 10,
+      "textCount": 15,
+      "status": "铁路图已渲染（22 个节点）"
+    },
+    "invalidPattern": {
+      "errorText": "正则错误：Invalid regular expression: /(unclosed/g: Unterminated group"
+    },
+    "alternation": {
+      "matchCount": 4,
+      "matches": [
+        {
+          "text": "cats",
+          "g1": "cat"
+        },
+        {
+          "text": "dogs",
+          "g1": "dog"
+        },
+        {
+          "text": "cats",
+          "g1": "cat"
+        },
+        {
+          "text": "dog",
+          "g1": "dog"
+        }
+      ],
+      "treeAltChips": 1,
+      "treeCapBadges": [
+        "1"
+      ],
+      "rrRects": 9,
+      "rrPaths": 5,
+      "errHidden": true
+    },
+    "i18n": {
+      "enTitle": "Regex Lab",
+      "enEval": "Evaluate",
+      "zhTitle": "正则可视化",
+      "dictKeys": [
+        "zh",
+        "en"
+      ]
+    }
+  },
+  "ok": true,
+  "summary": {
+    "dateMatchCount": 3,
+    "highlightMatches": 3,
+    "highlightGroups": 9,
+    "groupTreeCaptureBadges": [
+      "1",
+      "2",
+      "3"
+    ],
+    "railroadSvg": {
+      "rect": 15,
+      "path": 10,
+      "text": 15
+    },
+    "invalidPatternError": "正则错误：Invalid regular expression: /(unclosed/g: Unterminated group",
+    "alternationMatchCount": 4,
+    "alternationTexts": [
+      "cats",
+      "dogs",
+      "cats",
+      "dog"
+    ],
+    "pageErrorCount": 0,
+    "consoleErrorCount": 0,
+    "externalRequestCount": 0
+  }
+}

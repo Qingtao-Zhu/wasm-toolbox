@@ -1,5 +1,27 @@
 import { loadJq } from './vendor/jq-wasm-browser.mjs';
 
+// 页面私有 i18n 字典（en 侧；zh = HTML 里的默认文案）。由 assets/lang-switch.js 的 applyI18n 套用。
+const DICT = {
+  zh: {},
+  en: {
+    'common.back': 'Home',
+    'common.sample': 'Load sample',
+    'common.clear': 'Clear',
+    'jq.desc': 'Local jq-1.8.2 (WebAssembly) live evaluation: write JSON, write a filter, see results instantly. Inputs and results stay in your browser.',
+    'jq.jsonInput': 'JSON Input',
+    'jq.jsonHint': 'Paste or type JSON text (parsed locally; invalid JSON is reported below)',
+    'jq.filterHint': 'jq filter (auto-evaluates 300ms after typing; errors show line/column and source position)',
+    'jq.sampleHint1': 'Sample filter: ',
+    'jq.sampleHint2': '. Regular jq filters, pipes, object construction, arithmetic and builtins are supported.',
+    'jq.result': 'Result',
+    'jq.download': 'Download result (.json)',
+    'jq.downloadHint': 'The download contains the first jq output (or all outputs as a JSON array), UTF-8 encoded.',
+    'jq.log': 'Run Log'
+  }
+};
+window.__PAGE_I18N__ = DICT;
+window.dispatchEvent(new CustomEvent('wb:page-dict'));
+
 const $ = (id) => document.getElementById(id);
 const els = {
   badge: $('engine-badge'),

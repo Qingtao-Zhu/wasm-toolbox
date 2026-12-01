@@ -65,7 +65,7 @@ http.createServer((req,res)=>{
     browser = await chromium.launch({
       executablePath: CHROME,
       headless: true,
-      args: ['--no-sandbox', '--disable-dev-shm-usage']
+      args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-proxy-server']
     });
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const consoleErrors = [];

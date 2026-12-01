@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>二维码 / 条码工具 · WASM Toolbox</title>
+  <meta name="description" content="浏览器本地二维码与条码工具：文本/URL 生成二维码与 Code128 条码（PNG 下载），图片识别二维码与常见条码并显示码制。全程本地处理，零 CDN。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <style>
+    /* qrcode 页局部补充样式：沿用共享变量与类名，不引外部资源 */
+    .qr-preview-wrap { display: flex; align-items: center; justify-content: center; min-height: 220px; padding: 12px; background: var(--panel-bg, rgba(148,163,184,.06)); border-radius: 8px; margin-bottom: 10px; }
+    .qr-preview-wrap canvas { max-width: 100%; height: auto; image-rendering: pixelated; border-radius: 4px; background: #fff; }
+    .qr-drop { border: 2px dashed rgba(148,163,184,.45); border-radius: 10px; padding: 22px 14px; text-align: center; color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s; }
+    .qr-drop.dragover { border-color: var(--accent, #60a5fa); background: rgba(96,165,250,.08); }
+    .qr-drop img { max-width: 100%; max-height: 180px; border-radius: 6px; margin-top: 10px; }
+    #recog-result { margin: 0; padding: 12px 14px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; min-height: 64px; }
+    .qr-meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .qr-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .qr-tabs .btn.active { outline: 2px solid var(--accent, #60a5fa); outline-offset: -1px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
+    <nav class="nav"><a href="../../index.html">返回工具列表</a></nav>
+  </header>
+
+  <main class="container tool-page">
+    <div class="crumb"><a href="../../index.html">首页</a> / 二维码 / 条码工具</div>
+    <div class="tool-head">
+      <div>
+        <h1 data-i18n="title">二维码 / 条码工具</h1>
+        <p data-i18n="subtitle">本地生成二维码与 Code128 条码（可下载 PNG），图片拖入即识别二维码与常见条码并显示码制。输入、图片与识别结果全程留在本机浏览器。</p>
+      </div>
+      <span class="local-note" id="engine-badge" data-i18n="engineLoading">引擎加载中…</span>
+    </div>
+
+    <div class="grid-2">
+      <!-- 生成区 -->
+      <section class="panel">
+        <h2 data-i18n="genTitle">生成</h2>
+        <div class="qr-tabs" role="tablist">
+          <button class="btn active" id="tab-qrcode" data-i18n="tabQrcode">二维码</button>
+          <button class="btn" id="tab-code128" data-i18n="tabCode128">Code128 条码</button>
+        </div>
+        <label class="field">
+          <span data-i18n="contentLabel">文本 / URL（生成内容仅在本机处理）</span>
+          <input type="text" id="gen-input" value="wasm-toolbox-round3" spellcheck="false" autocomplete="off" data-i18n-placeholder="contentPlaceholder">
+        </label>
+        <div class="btn-row">
+          <button class="btn" id="gen-btn" data-i18n="genBtn">生成</button>
+          <button class="btn secondary" id="gen-download-btn" disabled data-i18n="genDownload">下载 PNG</button>
+        </div>
+        <div class="qr-preview-wrap">
+          <canvas id="gen-canvas" width="10" height="10" hidden></canvas>
+          <span class="hint" id="gen-placeholder" data-i18n="genPlaceholder">输入内容后点「生成」，预览会出现在这里。</span>
+        </div>
+        <p class="qr-meta" id="gen-meta"></p>
+        <p class="hint" id="gen-hint" data-i18n="genHint">二维码用 qrcode 库生成；Code128 条码用 bwip-js（BWIPP 编码器）渲染，两者均为本地打包脚本，无外部请求。</p>
+        <div class="error" id="gen-error" hidden role="alert"></div>
+      </section>
+
+      <!-- 识别区 -->
+      <section class="panel">
+        <h2 data-i18n="recogTitle">识别</h2>
+        <div class="qr-drop" id="drop-zone" tabindex="0" role="button" aria-label="选择或拖入图片">
+          <span data-i18n="dropText">点击选择图片，或把图片拖到这里（二维码 / Code128 等常见条码）</span>
+          <div id="drop-thumb"></div>
+        </div>
+        <input type="file" id="file-input" accept="image/*" hidden>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn secondary" id="recog-clear-btn" data-i18n="recogClear">清除图片</button>
+        </div>
+        <div class="result-box" style="margin-top:12px;">
+          <pre id="recog-result" class="result-box"><code class="result-placeholder" id="recog-placeholder" data-i18n="recogPlaceholder">识别结果会显示在这里（内容 + 码制）。</code></pre>
+        </div>
+        <p class="qr-meta" id="recog-meta"></p>
+        <div class="error" id="recog-error" hidden role="alert"></div>
+        <p class="hint" id="recog-hint" data-i18n="recogHint">识别引擎为 @zxing/library（纯 JS，本地打包）：支持 QR Code、Code128、EAN/UPC、Code39、DataMatrix、Aztec、PDF417 等常见码制。</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2 data-i18n="logTitle">运行日志</h2>
+      <div class="log" id="log" data-i18n="logInit">日志：等待本地引擎初始化…</div>
+    </section>
+  </main>
+
+  <script type="module" src="../../assets/lang-switch.js"></script>
+  <script type="module" src="./app.js"></script>
+  <script type="module">import('./bridge-i18n.mjs');</script>
+</body>
+</html>

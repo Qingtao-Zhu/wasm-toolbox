@@ -76,3 +76,15 @@ node tools/image-pro/verify-browser.mjs
 node tools/sqlite/verify-opfs-browser.mjs
 node tools/local-start/verify-page.mjs
 ```
+
+## R3 验收（2026-12-02）
+
+测试套件一键复跑：`node tests/run-all.mjs`，汇总报告 `tests/reports/latest.txt` + `tests/reports/run-all-2026-12-01T20-16-06.json`。**最终结果 14/14 全绿**（2026-12-02 04:16:06 +08:00）：site / i18n / ffmpeg / image / sqlite-node / sqlite-ui / sqlite-opfs / jq / graphviz / image-pro / pandoc / qrcode / regex / local-start。
+
+1. **Pandoc 文档转换** — `tools/pandoc/verify-result.json`：`ok:true`。引擎为 JS 转换栈（marked + docx + turndown，自托管 vendor）；pandoc wasm 评估后降级，实测证据与理由见 PROGRESS R3 章节与 `tools/pandoc/pandoc-eval.json`。三路径全过：MD→HTML（9 项内容断言）、MD→Docx（产物 10,406 B，PK 头 + word/document.xml 关键文本验真）、HTML→MD（8 项断言含无残留标签）；0 页面/控制台/HTTP 错误。已知局限：MD→Docx 为轻量块级解析，嵌套列表/多级表格/脚注未覆盖（PROGRESS 有记录）。
+2. **ImageMagick 真 wasm** — `tools/image-pro/_verify_out/verify-result.json`：引擎初始化 `engine: magick`、徽标「ImageMagick (wasm)」。单张转换尺寸精确（380×660）、灰度能力（IM 独有 colorspace 操作，灰度像素比 0.078→1.0）通过、批量 2/2、参数错误处理、Canvas 回退路径均通过。攻坚中发现并修复两处真问题：vendor 曾混搭 x86 的 magick.wasm 与 x64 glue 导致 `LinkError`（已换一致官方包）；J 重构误删 `decodeFile` 使 Canvas 回退失效（已从 R2 版本恢复）。证据产物：`single_magick_out.webp` / `gray_out.webp` / `batch_1|2_magick_out.webp` / `fallback_canvas_out.webp`。
+3. **二维码/条码** — `tools/qrcode/verify-result.json`：`ok:true`。QR 生成（3,406 B PNG）→ zxing 识别回原文一致；Code128 生成 → 识别回 `WB3-CODE128` 一致；拖入图片识别通过；引擎徽标为本地引擎（qrcode · bwip-js · zxing）；0 错误。
+4. **正则可视化** — `tools/regex/verify-result.json`：`ok:true`。日期样例 3 处匹配、9 个分组值正确；**分组树与铁路图双可视化**均渲染（铁路图 SVG 15 rect / 10 path / 15 text）；无效正则给出明确报错；0 错误 0 外部请求。
+5. **全站 i18n** — 套件 i18n 项 PASS（11 页逐页：切换英文关键文案变化、切回中文恢复、reload 后保持，localStorage 键 `wb-lang`）；首页 10 张工具卡（`samples/i18n-result.json`，首页探针 enChanged/zhRestoredOk 均 true）。
+6. **测试套件整合** — `tests/run-all.mjs` 一键复跑全部 14 项并输出汇总（文本 + JSON）。sqlite-ui 曾失败，根因是旧验收脚本内置静态服务器的 MIME 表缺 `.mjs`、模块 Worker 被浏览器拦截致页面永不就绪（叠加一例被中断会话遗留的僵尸验收进程占用端口）；修复为脚本 MIME 表补 `.mjs`/`.json`（页面代码未改），复跑 1.8 s PASS。
+7. **全站巡检** — 套件 site 项 PASS：全资源 200、10 卡齐全、隐私断言（无外部请求）、控制台 0 错误。

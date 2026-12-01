@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regex Lab · WASM Toolbox</title>
+  <meta name="description" content="浏览器本地正则演练场：匹配高亮、捕获组编号、分组树与铁路图可视化，全程本地处理零外链。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <style>
+    /* regex 页局部补充样式：沿用共享变量与类名，不引外部资源 */
+    #regex-pattern { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    #regex-flags { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; width: 110px; }
+    #regex-text { min-height: 180px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* 高亮层：分段 span 渲染在 result-box 内 */
+    .hl-root { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.7; min-height: 60px; }
+    .hl-text { color: var(--text); }
+    .hl-match { border-radius: 4px; padding: 0 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .hl-m0 { background: #60a5fa3d; outline: 1px solid #60a5faaa; }
+    .hl-m1 { background: #34d3993d; outline: 1px solid #34d399aa; }
+    .hl-m2 { background: #fbbf243d; outline: 1px solid #fbbf24aa; }
+    .hl-m3 { background: #f472b63d; outline: 1px solid #f472b6aa; }
+    .hl-m4 { background: #a78bfa3d; outline: 1px solid #a78bfaaa; }
+    .hl-m5 { background: #22d3ee3d; outline: 1px solid #22d3eeaa; }
+    .hl-badge { display: inline-block; font-size: 10px; line-height: 1; vertical-align: super; color: #0b1020; background: var(--accent); border-radius: 999px; padding: 1px 5px; margin-left: 2px; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .hl-group { border-radius: 3px; padding: 0 1px; }
+    .hl-g1 { background: #34d3993d; box-shadow: inset 0 -2px 0 #34d399; }
+    .hl-g2 { background: #fbbf243d; box-shadow: inset 0 -2px 0 #fbbf24; }
+    .hl-g3 { background: #f472b63d; box-shadow: inset 0 -2px 0 #f472b6; }
+    .hl-g4 { background: #a78bfa3d; box-shadow: inset 0 -2px 0 #a78bfa; }
+    .hl-g5 { background: #22d3ee3d; box-shadow: inset 0 -2px 0 #22d3ee; }
+    .hl-g6 { background: #fb923c3d; box-shadow: inset 0 -2px 0 #fb923c; }
+    .hl-g7 { background: #4ade803d; box-shadow: inset 0 -2px 0 #4ade80; }
+    .hl-g8 { background: #38bdf83d; box-shadow: inset 0 -2px 0 #38bdf8; }
+    .hl-group .hl-badge { background: #475569; color: #e2e8f0; }
+
+    /* 匹配明细表 */
+    .match-table { margin-top: 10px; font-size: 12px; }
+
+    /* 分组树 */
+    .gtree { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .gtree ul { list-style: none; margin: 0; padding-left: 18px; border-left: 1px dashed var(--line); }
+    .gtree > ul { padding-left: 0; border-left: 0; }
+    .gtree li { padding: 2px 0; position: relative; }
+    .gtree li::before { content: ""; position: absolute; left: -12px; top: 14px; width: 12px; height: 1px; background: var(--line); }
+    .gtree > ul > li::before { content: none; }
+    .node-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 1px 8px; border: 1px solid var(--line); background: var(--panel-2); }
+    .node-kind { font-size: 11px; color: var(--muted); }
+    .node-quant { font-size: 11px; color: var(--accent); }
+    .cap-chip { border-color: #34d39966; }
+    .cap-chip .node-kind { color: #34d399; }
+    .cap-badge { display: inline-block; min-width: 18px; text-align: center; font-size: 10px; border-radius: 999px; background: #34d3992b; color: #a7f3d0; padding: 1px 4px; }
+    .alt-chip { border-color: #fbbf2466; }
+    .alt-chip .node-kind { color: #fbbf24; }
+
+    /* 铁路图 */
+    .railroad-box { overflow: auto; }
+    .railroad-box svg { max-width: 100%; height: auto; background: #0d1526; border-radius: 8px; border: 1px solid var(--line); }
+    .rr-status { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    .regex-error-box { margin-top: 12px; padding: 10px 12px; border: 1px solid #f8717166; border-radius: 8px; background: #f871710f; font-size: 13px; display: none; }
+    .regex-error-box.show { display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .legend .hl-match, .legend .hl-group { padding: 1px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
+    <nav class="nav"><a href="../../index.html">返回工具列表</a></nav>
+  </header>
+
+  <main class="container tool-page">
+    <div class="crumb"><a href="../../index.html" data-i18n="common.back">首页</a> / <span data-i18n="title">正则可视化</span></div>
+    <div class="tool-head">
+      <div>
+        <h1 data-i18n="title">正则可视化</h1>
+        <p data-i18n="subtitle">本地正则演练场：实时匹配高亮、捕获组编号、分组树与铁路图可视化，全部在浏览器本地完成。</p>
+      </div>
+      <span class="local-note" data-i18n="localNote">本地处理 · 无网络请求</span>
+    </div>
+
+    <section class="panel">
+      <label class="field">
+        <span data-i18n="patternLabel">正则表达式（输入后 300ms 自动求值）</span>
+        <input type="text" id="regex-pattern" value="(\d{4})-(0[1-9]|1[0-2])-([0-2]\d|3[01])" spellcheck="false" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="flagsLabel">Flags（g / i / m / s / u 等）</span>
+        <input type="text" id="regex-flags" value="g" spellcheck="false" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="textLabel">测试字符串</span>
+        <textarea id="regex-text" spellcheck="false">2026-12-02 和 2027-06-07 以及 bad 2026-13-99 还有 2028-01-31</textarea>
+      </label>
+      <div class="btn-row">
+        <button class="btn" id="regex-eval-btn" data-i18n="evalBtn">求值</button>
+        <button class="btn secondary" id="regex-sample-btn" data-i18n="sampleBtn">填入样例</button>
+        <button class="btn secondary" id="regex-alternation-btn" data-i18n="alternationBtn">交替样例</button>
+        <button class="btn secondary" id="regex-clear-btn" data-i18n="clearBtn">清空</button>
+      </div>
+      <div class="regex-error-box" id="regex-error-box" role="alert">
+        <div class="error" id="regex-error-msg"></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2 data-i18n="highlightTitle">匹配高亮</h2>
+        <div class="result-box">
+          <div class="hl-root" id="regex-highlight"><span class="result-placeholder" data-i18n="placeholder">结果会显示在这里。</span></div>
+        </div>
+        <div class="legend" id="regex-legend">
+          <span data-i18n="legendMatch">整体匹配（编号 0）</span>
+          <span class="hl-match hl-m0"><span class="hl-badge">0</span>Aa</span>
+          <span data-i18n="legendGroups">捕获组 1~8</span>
+          <span class="hl-group hl-g1"><span class="hl-badge">1</span>Aa</span>
+          <span class="hl-group hl-g2"><span class="hl-badge">2</span>Bb</span>
+          <span class="hl-group hl-g3"><span class="hl-badge">3</span>Cc</span>
+        </div>
+        <p class="hint" id="regex-status" data-i18n="statusIdle">等待求值…</p>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="matchesTitle">匹配明细</h2>
+        <div class="result-box match-table" id="regex-matches"><span class="result-placeholder" data-i18n="placeholder2">尚未求值。</span></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2 data-i18n="treeTitle">分组树</h2>
+        <div class="gtree" id="regex-tree"><span class="result-placeholder" data-i18n="placeholder3">解析后显示分组树。</span></div>
+        <p class="hint" data-i18n="treeHint">结构反映 (...)、(?:...)、交替 | 与量词嵌套；捕获组显示编号。</p>
+      </section>
+      <section class="panel">
+        <h2 data-i18n="railroadTitle">铁路图</h2>
+        <div class="railroad-box" id="regex-railroad"><span class="result-placeholder" data-i18n="placeholder4">解析后渲染铁路图 SVG。</span></div>
+        <div class="rr-status" id="regex-railroad-status"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2 data-i18n="logTitle">运行日志</h2>
+      <div class="log" id="regex-log">日志：等待输入…</div>
+    </section>
+  </main>
+
+  <script type="module" src="../../assets/lang-switch.js"></script>
+  <script type="module" src="./app.js"></script>
+  <script type="module">import('./bridge-i18n.mjs');</script>
+</body>
+</html>

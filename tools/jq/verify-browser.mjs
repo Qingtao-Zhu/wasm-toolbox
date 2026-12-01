@@ -85,7 +85,7 @@ try {
   browser = await chromium.launch({
     executablePath: CHROME,
     headless: true,
-    args: ['--no-sandbox', '--disable-dev-shm-usage']
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-proxy-server']
   });
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();

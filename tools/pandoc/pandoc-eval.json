@@ -1,0 +1,19 @@
+{
+  "engine": "pandoc-wasm@1.1.0 (pandoc 3.1.11.1)",
+  "bundleBytes": 58335,
+  "wasmBytes": 58580800,
+  "totalBytes": 58639135,
+  "totalMB": 55.9,
+  "pageLoadMs": 419,
+  "convert": {
+    "readyMs": 68,
+    "result": {
+      "htmlPreview": "<h1 id=\"hello\">Hello</h1>\n<p>World <strong>bold</strong> and <em>italic</em>.</p>\n<table>\n<thead>\n<tr>\n<th>A</th>\n<th>B</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n<",
+      "stdoutLen": 240,
+      "stderr": ""
+    },
+    "error": null
+  },
+  "http404s": [],
+  "consoleErrors": []
+}

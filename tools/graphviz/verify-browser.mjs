@@ -52,7 +52,7 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: CHROME,
     headless: true,
-    args: ['--disable-gpu', '--no-first-run', '--no-default-browser-check']
+    args: ['--disable-gpu', '--no-first-run', '--no-default-browser-check', '--no-proxy-server']
   });
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();

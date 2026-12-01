@@ -1,0 +1,151 @@
+{
+  "ranAt": "2026-12-01T19:28:13.905Z",
+  "node": "v24.18.0",
+  "root": "D:\\wasm-toolbox",
+  "total": 14,
+  "passCount": 7,
+  "failCount": 7,
+  "allGreen": false,
+  "results": [
+    {
+      "id": "site",
+      "label": "全站巡检（资源200/10卡/隐私/0错误）",
+      "cmd": "node samples/verify-site.mjs",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 20406,
+      "tail": "    ^\r\n\r\npage.evaluate: TypeError: Failed to fetch\r\n    at eval (eval at evaluate (:370:30), <anonymous>:1:21)\r\n    at UtilityScript.evaluate (<anonymous>:372:16)\r\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\r\n    at D:\\wasm-toolbox\\samples\\verify-site.mjs:60:31 {\r\n  log: []\r\n}\r\n\r\nNode.js v24.18.0\r\n",
+      "startedAt": "2026-12-01T19:26:51.514Z"
+    },
+    {
+      "id": "i18n",
+      "label": "全站 i18n 验收（11页切换/reload/恢复）",
+      "cmd": "node samples/verify-i18n.mjs",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 14722,
+      "tail": "[]\nSUMMARY {\"ok\":false,\"consoleErrorCount\":0,\"failure\":\"page.reload: net::ERR_CONNECTION_TIMED_OUT\\nCall log:\\n\\u001b[2m  - waiting for navigation until \\\"load\\\"\\u001b[22m\\n\\n    at main (D:\\\\wasm-toolbox\\\\samples\\\\verify-i18n.mjs:115:18)\\n    at async file:///D:/wasm-toolbox/samples/verify-i18n.mjs:187:1\"}\n",
+      "startedAt": "2026-12-01T19:27:11.921Z"
+    },
+    {
+      "id": "ffmpeg",
+      "label": "ffmpeg 三功能（lavfi 自生成样例）",
+      "cmd": "node tools/ffmpeg/_browser_test.js",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 2037,
+      "tail": "\n[stderr]\nTEST FAILED: page.goto: net::ERR_CONNECTION_TIMED_OUT at http://127.0.0.1:8137/tools/ffmpeg/index.html\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:8137/tools/ffmpeg/index.html\", waiting until \"load\"\u001b[22m\n\n    at D:\\wasm-toolbox\\tools\\ffmpeg\\_browser_test.js:34:16\nPAGE ERRORS: \n",
+      "startedAt": "2026-12-01T19:27:26.643Z"
+    },
+    {
+      "id": "image",
+      "label": "图片压缩/互转（Canvas）",
+      "cmd": "node samples/verify-image.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1961,
+      "tail": "rows: 2\nprogress: 完成：成功 2 张，失败 0 张。\nlog tail: 新增 2 个文件，当前共 2 个。✓ sample.png：640×360 → 640×360，3.7 KB → 5.5 KB，压缩率 -47.5%✓ sample.jpg：640×360 → 640×360，20.5 KB → 5.6 KB，压缩率 72.9%\nwebp bytes: 5608 isWebP: true\njpg bytes: 13596 isJPEG: true\npage errors: none\nSUMMARY {\"multiFile\":true,\"webp\":true,\"jpg\":true,\"noErrors\":true}\n",
+      "startedAt": "2026-12-01T19:27:28.680Z"
+    },
+    {
+      "id": "sqlite-node",
+      "label": "SQLite Node 层",
+      "cmd": "node tools/sqlite/verify-node.mjs && node tools/sqlite/verify-csv.mjs && node tools/sqlite/verify-import.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 418,
+      "tail": "      \"张三\",\n      \"含,逗号\",\n      88\n    ],\n    [\n      \"Bob\",\n      \"line1\\nline2\",\n      78\n    ]\n  ]\n}\n",
+      "startedAt": "2026-12-01T19:27:30.642Z"
+    },
+    {
+      "id": "sqlite-ui",
+      "label": "SQLite 浏览器 UI（SQL/CSV 导入导出）",
+      "cmd": "node samples/verify-sqlite-browser.mjs",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 2003,
+      "tail": "Call log:\r\n\u001b[2m  - navigating to \"http://127.0.0.1:8201/tools/sqlite/index.html\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\wasm-toolbox\\samples\\verify-sqlite-browser.mjs:36:14 {\r\n  log: [\r\n    '  - navigating to \"http://127.0.0.1:8201/tools/sqlite/index.html\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.18.0\r\n",
+      "startedAt": "2026-12-01T19:27:31.060Z"
+    },
+    {
+      "id": "sqlite-opfs",
+      "label": "SQLite OPFS 持久化（reload 保留）",
+      "cmd": "node tools/sqlite/verify-opfs-browser.mjs",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 21657,
+      "tail": "{\n  \"ok\": false,\n  \"error\": \"Error: serve-opfs.mjs did not start on http://127.0.0.1:8082\\n    at waitForServer (file:///D:/wasm-toolbox/tools/sqlite/verify-opfs-browser.mjs:29:9)\\n    at async main (file:///D:/wasm-toolbox/tools/sqlite/verify-opfs-browser.mjs:75:5)\",\n  \"consoleErrors\": [],\n  \"pageErrors\": [],\n  \"serverLog\": \"SQLite OPFS server ready: http://127.0.0.1:8082/\\nHeaders: COOP=same-origin, COEP=require-corp (SharedArrayBuffer enabled)\\n\"\n}\n",
+      "startedAt": "2026-12-01T19:27:33.063Z"
+    },
+    {
+      "id": "jq",
+      "label": "jq 演练场（jq.wasm）",
+      "cmd": "node tools/jq/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 2718,
+      "tail": "    },\n    {\n      \"name\": \"错误定位\",\n      \"detail\": \"第 1 行，第 35 列；syntax error, unexpected end of file, expecting '}' at <top-level>\"\n    },\n    {\n      \"name\": \"wasm 本地文件\",\n      \"detail\": \"928824 字节，magic=00 61 73 6d 01 00 00 00\"\n    }\n  ]\n}\n",
+      "startedAt": "2026-12-01T19:27:54.720Z"
+    },
+    {
+      "id": "graphviz",
+      "label": "Graphviz（viz.js wasm）",
+      "cmd": "node tools/graphviz/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1938,
+      "tail": "  \"svgOutputBytes\": 3149,\n  \"chineseLabelsPassed\": true,\n  \"downloadBytes\": 3149,\n  \"errorText\": \"解析错误：syntax error in line 1 near '}'\",\n  \"pageErrorCount\": 0,\n  \"consoleErrorCount\": 0,\n  \"externalRequestCount\": 0,\n  \"wasmBytes\": 1004108,\n  \"wasmMagic\": \"0061736d01000000\"\n}\n完整证据：D:\\wasm-toolbox\\tools\\graphviz\\verify-result.json\n",
+      "startedAt": "2026-12-01T19:27:57.438Z"
+    },
+    {
+      "id": "image-pro",
+      "label": "高级图片（ImageMagick wasm + Canvas 回退）",
+      "cmd": "node tools/image-pro/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 2889,
+      "tail": "      \"width\": 380,\n      \"height\": 660\n    },\n    \"dimsOk\": true,\n    \"logHasCanvasTag\": true\n  },\n  \"ok\": true,\n  \"pageErrorCount\": 0,\n  \"consoleErrorCount\": 0,\n  \"httpErrorCount\": 0\n}\n",
+      "startedAt": "2026-12-01T19:27:59.376Z"
+    },
+    {
+      "id": "pandoc",
+      "label": "文档转换（MD↔HTML/Docx 三路径）",
+      "cmd": "node tools/pandoc/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1663,
+      "tail": "    },\n    \"ok\": true\n  },\n  \"pageErrors\": [],\n  \"consoleErrors\": [],\n  \"httpErrors\": [],\n  \"ok\": true,\n  \"pageErrorCount\": 0,\n  \"consoleErrorCount\": 0,\n  \"httpErrorCount\": 0\n}\n",
+      "startedAt": "2026-12-01T19:28:02.266Z"
+    },
+    {
+      "id": "qrcode",
+      "label": "二维码/条码（QR+Code128 往返）",
+      "cmd": "node tools/qrcode/verify-browser.mjs",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1855,
+      "tail": "      \"name\": \"文件选择路径\",\n      \"detail\": \"[QR Code] wasm-toolbox-round3\"\n    },\n    {\n      \"name\": \"vendor 本地打包\",\n      \"detail\": \"1449841 字节\"\n    }\n  ],\n  \"consoleErrorCount\": 0,\n  \"pageErrorCount\": 0\n}\n",
+      "startedAt": "2026-12-01T19:28:03.929Z"
+    },
+    {
+      "id": "regex",
+      "label": "正则可视化（匹配/分组树/铁路图）",
+      "cmd": "node tools/regex/verify-browser.mjs",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 2114,
+      "tail": "\n[stderr]\npage.goto: net::ERR_CONNECTION_TIMED_OUT at http://127.0.0.1:8212/tools/regex/index.html\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:8212/tools/regex/index.html\", waiting until \"load\"\u001b[22m\n\n    at main (D:\\wasm-toolbox\\tools\\regex\\verify-browser.mjs:82:29)\n",
+      "startedAt": "2026-12-01T19:28:05.784Z"
+    },
+    {
+      "id": "local-start",
+      "label": "本地启动说明页",
+      "cmd": "node tools/local-start/verify-page.mjs",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 6007,
+      "tail": "    \"cd /d D:\\\\wasm-toolbox\\npython -m http.server 8080\",\n    \"cd /d D:\\\\wasm-toolbox\\nnode tools/sqlite/serve-opfs.mjs\"\n  ],\n  \"consoleErrors\": [\n    \"Failed to load resource: net::ERR_CONNECTION_TIMED_OUT\",\n    \"Failed to load resource: net::ERR_CONNECTION_TIMED_OUT\",\n    \"Failed to load resource: net::ERR_CONNECTION_TIMED_OUT\"\n  ],\n  \"screenshot\": \"tools/local-start/preview.png\",\n  \"ok\": false\n}\n",
+      "startedAt": "2026-12-01T19:28:07.898Z"
+    }
+  ]
+}

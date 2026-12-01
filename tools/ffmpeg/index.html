@@ -21,42 +21,42 @@
 <body>
 <header class="topbar">
   <div class="brand">WASM<span class="dot">.</span>Toolbox</div>
-  <nav class="nav"><a href="../../index.html">← 返回工具箱</a></nav>
+  <nav class="nav"><a href="../../index.html" data-i18n="common.back">← 返回工具箱</a></nav>
 </header>
 
 <main class="container tool-page">
   <div class="crumb"><a href="../../index.html">首页</a> / FFmpeg 视频工具</div>
   <div class="tool-head">
     <div>
-      <h1>🎬 FFmpeg 视频工具</h1>
-      <p>视频转 GIF、压缩视频、提取音频。基于 ffmpeg.wasm，全部处理在浏览器内存中完成。</p>
+      <h1 data-i18n="ff.title">🎬 FFmpeg 视频工具</h1>
+      <p data-i18n="ff.desc">视频转 GIF、压缩视频、提取音频。基于 ffmpeg.wasm，全部处理在浏览器内存中完成。</p>
     </div>
-    <div class="local-note">🔒 文件不出浏览器</div>
+    <div class="local-note" data-i18n="ff.badge">🔒 文件不出浏览器</div>
   </div>
 
   <div class="panel">
-    <h2>引擎状态 <span id="engineState" class="engine-state">未加载（首次执行时自动加载约 31 MB wasm）</span></h2>
+    <h2 data-i18n="ff.engineTitle">引擎状态</h2> <span id="engineState" class="engine-state" data-i18n="ff.engineIdle">未加载（首次执行时自动加载约 31 MB wasm）</span>
     <div class="hint">引擎文件随项目本地托管于 <code>./vendor/</code>，不访问任何 CDN。首次加载会缓存到浏览器内存，刷新后需重新加载。</div>
   </div>
 
   <div class="grid-2">
     <div>
       <section class="panel">
-        <h2>1 · 选择视频</h2>
+        <h2 data-i18n="ff.step1">1 · 选择视频</h2>
         <div id="dropzone" class="dropzone" role="button" tabindex="0">
-          <strong>点击选择，或把视频拖到这里</strong>
-          <span>支持 mp4 / mov / webm / mkv / avi 等浏览器可读格式</span>
+          <strong data-i18n="ff.dropStrong">点击选择，或把视频拖到这里</strong>
+          <span data-i18n="ff.dropSub">支持 mp4 / mov / webm / mkv / avi 等浏览器可读格式</span>
         </div>
         <input type="file" id="fileInput" accept="video/*,.mkv,.avi,.mov" hidden>
         <div id="fileMeta" class="file-meta">尚未选择文件</div>
       </section>
 
       <section class="panel">
-        <h2>3 · 执行</h2>
+        <h2 data-i18n="ff.step3">3 · 执行</h2>
         <div class="btn-row">
-          <button class="btn" id="btnGif" disabled>生成 GIF</button>
-          <button class="btn secondary" id="btnCompress" disabled>压缩视频</button>
-          <button class="btn secondary" id="btnAudio" disabled>提取音频</button>
+          <button class="btn" id="btnGif" disabled data-i18n="ff.btnGif">生成 GIF</button>
+          <button class="btn secondary" id="btnCompress" disabled data-i18n="ff.btnCompress">压缩视频</button>
+          <button class="btn secondary" id="btnAudio" disabled data-i18n="ff.btnAudio">提取音频</button>
         </div>
         <div class="progress-wrap">
           <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
@@ -68,10 +68,10 @@
 
     <div>
       <section class="panel">
-        <h2>2 · 参数</h2>
-        <p class="param-title">各功能只读取自己那一组参数，互不干扰。</p>
+        <h2 data-i18n="ff.step2">2 · 参数</h2>
+        <p class="param-title" data-i18n="ff.paramNote">各功能只读取自己那一组参数，互不干扰。</p>
 
-        <label class="check"><input type="checkbox" id="gifAdvanced" checked> 展开 GIF 参数</label>
+        <label class="check"><input type="checkbox" id="gifAdvanced" checked> <span data-i18n="ff.gifAdvanced">展开 GIF 参数</span></label>
         <div id="gifParams">
           <label class="field"><span>帧率 fps（1–60）</span><input type="number" id="gifFps" value="12" min="1" max="60" step="1"></label>
           <label class="field"><span>宽度（像素，高度按比例）</span><input type="number" id="gifWidth" value="480" min="64" max="1920" step="2"></label>
@@ -83,7 +83,7 @@
 
         <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
 
-        <label class="check"><input type="checkbox" id="compressAdvanced" checked> 展开压缩参数</label>
+        <label class="check"><input type="checkbox" id="compressAdvanced" checked> <span data-i18n="ff.compressAdvanced">展开压缩参数</span></label>
         <div id="compressParams">
           <label class="field"><span>预设 preset（越慢压得越小）</span>
             <select id="compressPreset">
@@ -106,7 +106,7 @@
 
         <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
 
-        <label class="check"><input type="checkbox" id="audioAdvanced" checked> 展开音频参数</label>
+        <label class="check"><input type="checkbox" id="audioAdvanced" checked> <span data-i18n="ff.audioAdvanced">展开音频参数</span></label>
         <div id="audioParams">
           <label class="field"><span>输出格式</span>
             <select id="audioFormat">
@@ -131,15 +131,17 @@
   </div>
 
   <section class="panel">
-    <h2>4 · 结果预览与下载</h2>
+    <h2 data-i18n="ff.step4">4 · 结果预览与下载</h2>
     <div id="resultBox" class="result-box">
-      <div class="result-placeholder">处理完成后在这里预览</div>
+      <div class="result-placeholder" data-i18n="ff.placeholder">处理完成后在这里预览</div>
     </div>
     <div id="downloadRow" class="btn-row"></div>
   </section>
 </main>
 
 <script src="./vendor/ffmpeg.js"></script>
-<script src="./app.js"></script>
+<script src="./i18n.js"></script>
+  <script src="./app.js"></script>
+  <script type="module" src="../../assets/lang-switch.js"></script>
 </body>
 </html>

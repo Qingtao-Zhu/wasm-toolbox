@@ -11,7 +11,7 @@ const PORT = 8201;
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css', '.wasm': 'application/wasm'
+  '.css': 'text/css', '.wasm': 'application/wasm', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json'
 };
 
 const server = http.createServer((req, res) => {
@@ -28,8 +28,9 @@ await new Promise((r) => server.listen(PORT, r));
 
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: CHROME, headless: true });
+  browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-proxy-server'] });
   const page = await browser.newPage({ acceptDownloads: true });
+  page.setDefaultTimeout(60000); // sqlite3.js 冷启动可超 30s；同时修复 waitForFunction(fn,{timeout}) 把 options 误当 arg 的旧写法（该对象从未生效，一直在用默认 30s）
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
@@ -37,7 +38,7 @@ try {
   await page.waitForFunction(() => {
     const b = document.querySelector('#run-btn');
     return b && !b.disabled;
-  }, { timeout: 30000 });
+  }, { timeout: 60000 }); // sqlite3.js 冷启动加载可超 30s（套件串行高负载下更慢）
 
   // 样例 1：默认示例 SQL（建表 + 插入 + 查询）。
   await page.click('#run-btn');

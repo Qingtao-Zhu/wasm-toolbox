@@ -29,7 +29,7 @@ await new Promise((r) => server.listen(PORT, r));
 
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: CHROME, headless: true });
+  browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-proxy-server'] });
   const page = await browser.newPage({ acceptDownloads: true });
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));

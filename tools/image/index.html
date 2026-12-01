@@ -11,69 +11,69 @@
 <body>
   <header class="topbar">
     <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
-    <nav class="nav"><a href="../../index.html">返回工具箱</a></nav>
+    <nav class="nav"><a href="../../index.html" data-i18n="common.back">返回工具箱</a></nav>
   </header>
 
   <main class="container tool-page">
-    <div class="crumb"><a href="../../index.html">工具箱</a> / 图片工具</div>
+    <div class="crumb"><a href="../../index.html" data-i18n="common.back">工具箱</a> / <span data-i18n="img.title">图片工具</span></div>
     <div class="tool-head">
       <div>
-        <h1>图片压缩与格式转换</h1>
-        <p>PNG / JPG / WebP 互转，支持质量、缩放与「仅缩小不放大」，全部在浏览器本地完成。</p>
+        <h1 data-i18n="img.title">图片压缩与格式转换</h1>
+        <p data-i18n="img.desc">PNG / JPG / WebP 互转，支持质量、缩放与「仅缩小不放大」，全部在浏览器本地完成。</p>
       </div>
-      <div class="local-note">● 文件不出浏览器</div>
+      <div class="local-note" data-i18n="img.badge">● 文件不出浏览器</div>
     </div>
 
     <div class="grid-2">
       <section class="panel">
-        <h2>1. 选择图片</h2>
+        <h2 data-i18n="img.step1">1. 选择图片</h2>
         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="选择或拖放图片">
-          <strong>点击选择图片，或把图片拖到这里</strong>
-          <span>支持多选；支持 PNG / JPG / WebP / GIF / BMP 等浏览器可解码的图片</span>
+          <strong data-i18n="img.dropStrong">点击选择图片，或把图片拖到这里</strong>
+          <span data-i18n="img.dropSub">支持多选；支持 PNG / JPG / WebP / GIF / BMP 等浏览器可解码的图片</span>
         </div>
         <input id="fileInput" type="file" accept="image/*" multiple hidden />
         <div id="fileMeta" class="file-meta">尚未选择文件。</div>
         <div class="btn-row">
-          <button id="clearBtn" class="btn secondary" type="button">清空文件</button>
+          <button id="clearBtn" class="btn secondary" type="button" data-i18n="img.clearFiles">清空文件</button>
         </div>
         <div id="sourceTableWrap" class="table-wrap" hidden>
           <table>
-            <thead><tr><th>文件</th><th>类型</th><th>原尺寸</th><th>原大小</th></tr></thead>
+            <thead><tr><th data-i18n="common.filename">文件</th><th data-i18n="common.type">类型</th><th data-i18n="img.origDims">原尺寸</th><th data-i18n="img.origSize">原大小</th></tr></thead>
             <tbody id="sourceTableBody"></tbody>
           </table>
         </div>
       </section>
 
       <section class="panel">
-        <h2>2. 输出参数</h2>
+        <h2 data-i18n="img.step2">2. 输出参数</h2>
         <label class="field">
-          <span>目标格式</span>
+          <span data-i18n="img.targetFormat">目标格式</span>
           <select id="format">
-            <option value="image/webp">WebP（推荐，支持质量压缩）</option>
-            <option value="image/jpeg">JPG（无透明通道，透明区域填白底）</option>
-            <option value="image/png">PNG（无损，忽略质量）</option>
+            <option value="image/webp" data-i18n="img.fmtWebp">WebP（推荐，支持质量压缩）</option>
+            <option value="image/jpeg" data-i18n="img.fmtJpg">JPG（无透明通道，透明区域填白底）</option>
+            <option value="image/png" data-i18n="img.fmtPng">PNG（无损，忽略质量）</option>
           </select>
         </label>
         <label class="field">
-          <span>质量 <b id="qualityValue">0.80</b>（PNG 忽略；WebP/JPG 有效）</span>
+          <span><span data-i18n="img.qualityLabel">质量 </span><b id="qualityValue">0.80</b><span data-i18n="img.qualityNote">（PNG 忽略；WebP/JPG 有效）</span></span>
           <input id="quality" type="range" min="0.1" max="1" step="0.05" value="0.8" />
         </label>
         <div class="grid-2">
           <label class="field">
-            <span>最大宽度（像素，留空=不限制）</span>
+            <span data-i18n="img.maxW">最大宽度（像素，留空=不限制）</span>
             <input id="maxWidth" type="number" min="1" step="1" placeholder="例如 1920" />
           </label>
           <label class="field">
-            <span>最大高度（像素，留空=不限制）</span>
+            <span data-i18n="img.maxH">最大高度（像素，留空=不限制）</span>
             <input id="maxHeight" type="number" min="1" step="1" placeholder="例如 1080" />
           </label>
         </div>
         <label class="field">
-          <span><input id="noUpscale" type="checkbox" checked /> 仅缩小不放大（推荐）</span>
+          <span><input id="noUpscale" type="checkbox" checked /><span data-i18n="img.noUpscale"> 仅缩小不放大（推荐）</span></span>
         </label>
         <div id="paramHint" class="hint"></div>
         <div class="btn-row">
-          <button id="runBtn" class="btn" type="button" disabled>开始处理</button>
+          <button id="runBtn" class="btn" type="button" disabled data-i18n="img.run">开始处理</button>
         </div>
         <div class="progress-wrap">
           <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
@@ -83,7 +83,7 @@
     </div>
 
     <section class="panel">
-      <h2>3. 处理结果</h2>
+      <h2 data-i18n="img.step3">3. 处理结果</h2>
       <div class="grid-2">
         <div>
           <div id="resultBox" class="result-box"><div class="result-placeholder">处理后在这里预览。</div></div>
@@ -92,21 +92,23 @@
           <div id="resultInfo" class="hint">尚无结果。</div>
           <div id="resultTableWrap" class="table-wrap" hidden>
             <table>
-              <thead><tr><th>文件</th><th>尺寸</th><th>原大小</th><th>处理后</th><th>压缩率</th><th>下载</th></tr></thead>
+              <thead><tr><th data-i18n="common.filename">文件</th><th data-i18n="img.dims">尺寸</th><th data-i18n="img.origSize">原大小</th><th data-i18n="img.after">处理后</th><th data-i18n="img.ratio">压缩率</th><th data-i18n="common.download">下载</th></tr></thead>
               <tbody id="resultTableBody"></tbody>
             </table>
           </div>
           <div class="btn-row">
-            <button id="downloadAllBtn" class="btn secondary" type="button" disabled>全部下载（逐张触发）</button>
+            <button id="downloadAllBtn" class="btn secondary" type="button" disabled data-i18n="img.downloadAll">全部下载（逐张触发）</button>
           </div>
           <div id="log" class="log" hidden></div>
         </div>
       </div>
     </section>
 
-    <p class="hint">实现说明：原生 Canvas（createImageBitmap + canvas.toBlob），无 wasm、无外部依赖、无网络请求。若直接以 file:// 打开受限，请用本地静态服务器访问。</p>
+    <p class="hint" data-i18n="img.implementNote">实现说明：原生 Canvas（createImageBitmap + canvas.toBlob），无 wasm、无外部依赖、无网络请求。若直接以 file:// 打开受限，请用本地静态服务器访问。</p>
   </main>
 
+  <script type="module" src="../../assets/lang-switch.js"></script>
+  <script type="module" src="./i18n.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 {
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "base": "http://127.0.0.1:8084",
+  "port": 8213,
+  "base": "http://127.0.0.1:8213",
   "inputDiskBytes": {
     "samplePng": 3802,
     "sampleJpg": 21003
@@ -8,12 +9,20 @@
   "pageErrors": [],
   "consoleErrors": [],
   "httpErrors": [],
-  "single": {
+  "engineInit": {
+    "engine": "magick",
+    "magickReady": true,
+    "badgeText": "ImageMagick (wasm)",
+    "badgeEngine": "magick",
+    "bodyEngine": "magick"
+  },
+  "singleMagick": {
     "status": "done:1/0",
+    "engine": "magick",
     "inputDiskBytes": 3802,
     "inputSampleFileBytes": 9884,
-    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\single_out.webp",
-    "outputBytes": 7930,
+    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\single_magick_out.webp",
+    "outputBytes": 7438,
     "header": {
       "first4": "RIFF",
       "bytes8to11": "WEBP",
@@ -30,8 +39,23 @@
     },
     "dimsOk": true
   },
-  "batch": {
+  "imGray": {
+    "status": "done:1/0",
+    "capability": "grayscale (PixelIntensityMethod.Brightness)",
+    "baselineGrayRatio": 0.07802631578947368,
+    "outputGrayRatio": 1,
+    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\gray_out.webp",
+    "outputBytes": 4224,
+    "dims": {
+      "width": 380,
+      "height": 660
+    },
+    "dimsOk": true,
+    "pass": true
+  },
+  "batchAndFailure": {
     "status": "done:2/0",
+    "engine": "magick",
     "inputFiles": [
       {
         "name": "sample.png",
@@ -46,8 +70,8 @@
     "failCount": 0,
     "items": [
       {
-        "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\batch_1_out.webp",
-        "outputBytes": 7930,
+        "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\batch_1_magick_out.webp",
+        "outputBytes": 7438,
         "first4": "RIFF",
         "bytes8to11": "WEBP",
         "riffOk": true,
@@ -59,8 +83,8 @@
         "dimsOk": true
       },
       {
-        "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\batch_2_out.webp",
-        "outputBytes": 9218,
+        "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\batch_2_magick_out.webp",
+        "outputBytes": 8750,
         "first4": "RIFF",
         "bytes8to11": "WEBP",
         "riffOk": true,
@@ -71,50 +95,35 @@
         },
         "dimsOk": true
       }
-    ]
+    ],
+    "paramError": {
+      "status": "error",
+      "progressText": "参数错误：裁剪参数不能为负数（0%）",
+      "runBtnDisabled": false,
+      "badgeText": "ImageMagick (wasm)",
+      "badgeEngine": "magick"
+    }
   },
-  "cropRotate": {
-    "status": "done:1/0",
-    "params": {
-      "cropX": 40,
-      "cropY": 20,
-      "cropW": 300,
-      "cropH": 200,
-      "angle": 30,
-      "border": 5,
-      "format": "image/webp"
-    },
-    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\crop_rotate_out.webp",
-    "outputBytes": 4722,
-    "header": {
-      "first4": "RIFF",
-      "bytes8to11": "WEBP",
-      "riffOk": true,
-      "webpOk": true
-    },
-    "outputDims": {
-      "width": 370,
-      "height": 334
-    },
-    "expectedDims": {
-      "width": 370,
-      "height": 334
-    },
-    "dimsOk": true
+  "forceFallback": {
+    "engine": "canvas",
+    "badgeText": "Canvas 回退",
+    "badgeEngine": "canvas",
+    "bodyEngine": "canvas"
   },
-  "concurrency": {
-    "second": "already-running",
-    "results": 2,
-    "runBtnDisabled": false,
-    "status": "done:2/0"
-  },
-  "paramError": {
-    "status": "error",
-    "progressText": "参数错误：裁剪参数不能为负数（0%）",
-    "progressWidth": "0%",
-    "runBtnDisabled": false
+  "fallbackSingle": {
+    "status": "done:2/0",
+    "engine": "canvas",
+    "outputPath": "D:\\wasm-toolbox\\tools\\image-pro\\_verify_out\\fallback_canvas_out.webp",
+    "outputBytes": 7930,
+    "dims": {
+      "width": 380,
+      "height": 660
+    },
+    "dimsOk": true,
+    "logHasCanvasTag": true
   },
   "ok": true,
   "pageErrorCount": 0,
-  "consoleErrorCount": 0
+  "consoleErrorCount": 0,
+  "httpErrorCount": 0
 }

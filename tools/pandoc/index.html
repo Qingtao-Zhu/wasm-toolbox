@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文档转换 · WASM Toolbox</title>
+  <meta name="description" content="浏览器本地文档转换：Markdown ↔ HTML ↔ Docx 三条路径（MD→HTML / MD→Docx / HTML→MD），纯前端本地处理，文件不出浏览器。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <style>
+    /* pandoc 页局部补充样式：沿用共享变量与类名，不引外部资源 */
+    .pd-pane textarea { min-height: 240px; }
+    .pd-result pre { margin: 0; padding: 12px 14px; overflow: auto; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 420px; }
+    .pd-result .pd-html-preview { background: #0d1526; border-radius: 8px; padding: 12px 14px; max-height: 420px; overflow: auto; font-size: 14px; }
+    .pd-result .pd-html-preview h1, .pd-result .pd-html-preview h2, .pd-result .pd-html-preview h3 { margin: 14px 0 8px; }
+    .pd-result .pd-html-preview p { margin: 8px 0; }
+    .pd-result .pd-html-preview code { background: #1e293b; padding: 1px 6px; border-radius: 4px; }
+    .pd-result .pd-html-preview pre { background: #1e293b; padding: 10px 12px; border-radius: 8px; overflow: auto; }
+    .pd-status { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
+    <nav class="nav"><a href="../../index.html">返回工具列表</a></nav>
+  </header>
+
+  <main class="container tool-page">
+    <div class="crumb"><a href="../../index.html">首页</a> / 文档转换</div>
+    <div class="tool-head">
+      <div>
+        <h1 data-i18n="pandoc.title">文档转换</h1>
+        <p data-i18n="pandoc.subtitle">Markdown ↔ HTML ↔ Docx 本地互转：三条路径 MD→HTML、MD→Docx、HTML→MD。输入与输出都留在本机浏览器，不经过任何服务器。</p>
+      </div>
+      <span class="local-note" id="engine-badge" data-i18n="pandoc.engineBadge">引擎加载中…</span>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel pd-pane">
+        <h2 data-i18n="pandoc.input.title">输入</h2>
+        <label class="field">
+          <span data-i18n="pandoc.input.path">转换路径</span>
+          <select id="pd-path">
+            <option value="md2html" data-i18n="pandoc.path.md2html">Markdown → HTML</option>
+            <option value="md2docx" data-i18n="pandoc.path.md2docx">Markdown → Docx</option>
+            <option value="html2md" data-i18n="pandoc.path.html2md">HTML → Markdown</option>
+          </select>
+        </label>
+        <label class="field">
+          <span data-i18n="pandoc.input.text">粘贴内容（MD 或 HTML，按所选路径解析）</span>
+          <textarea id="pd-input" rows="12" spellcheck="false"></textarea>
+        </label>
+        <div class="dropzone" id="pd-dropzone" tabindex="0">
+          <strong data-i18n="pandoc.drop.title">拖放或点击选择文件</strong>
+          <span data-i18n="pandoc.drop.hint">支持 .md / .markdown / .html / .htm，读取后填入上方文本框</span>
+        </div>
+        <input type="file" id="pd-file" accept=".md,.markdown,.html,.htm" hidden>
+        <div class="file-meta" id="pd-file-meta"></div>
+        <div class="btn-row">
+          <button class="btn" id="pd-convert" data-i18n="pandoc.btn.convert">开始转换</button>
+          <button class="btn secondary" id="pd-sample" data-i18n="pandoc.btn.sample">填入样例</button>
+          <button class="btn secondary" id="pd-clear" data-i18n="pandoc.btn.clear">清空</button>
+        </div>
+        <div class="progress-wrap" id="pd-progress" hidden>
+          <div class="progress-track"><div class="progress-bar" id="pd-progress-bar"></div></div>
+          <div class="progress-text" id="pd-progress-text"></div>
+        </div>
+        <p class="hint" data-i18n="pandoc.hint.input">提示：MD→HTML 支持标题 / 表格 / 代码块 / 列表；MD→Docx 生成可编辑的 Word 文档；HTML→MD 保留表格与代码块结构。</p>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="pandoc.output.title">结果</h2>
+        <div class="pd-status" id="pd-result-meta" data-i18n="pandoc.output.waiting">等待转换…</div>
+        <div class="result-box pd-result">
+          <pre id="pd-result" class="result-placeholder" data-i18n="pandoc.output.placeholder">结果会显示在这里。</pre>
+          <div id="pd-html-preview" class="pd-html-preview" hidden></div>
+        </div>
+        <div class="error" id="pd-error" role="alert" hidden></div>
+        <div class="btn-row">
+          <button class="btn secondary" id="pd-download" disabled data-i18n="pandoc.btn.download">下载结果</button>
+          <button class="btn secondary" id="pd-copy" disabled data-i18n="pandoc.btn.copy">复制到剪贴板</button>
+        </div>
+        <p class="hint" id="pd-download-hint" data-i18n="pandoc.hint.download">Docx 路径下载 .docx 文件；其余路径按对应扩展名下载。</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2 data-i18n="pandoc.log.title">运行日志</h2>
+      <div class="log" id="pd-log" data-i18n="pandoc.log.initial">日志：等待本地引擎初始化…</div>
+    </section>
+  </main>
+
+  <script src="./vendor/vendor.js"></script>
+  <script type="module" src="../../assets/lang-switch.js"></script>
+  <script type="module" src="./app.js"></script>
+  <script type="module">import('./bridge-i18n.mjs');</script>
+</body>
+</html>
