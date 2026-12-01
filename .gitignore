@@ -59,3 +59,5 @@ run-bal-r3.ps1
 run-bal2.ps1
 run-suite-once.ps1
 run-sqliteui-once.ps1
+
+run-git-once.ps1
