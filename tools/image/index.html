@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>图片压缩与格式转换 · WASM Toolbox</title>
+  <meta name="description" content="全本地 Canvas 图片压缩与 PNG/JPG/WebP 互转，图片不上传。" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WASM<span class="dot">·</span>Toolbox</div>
+    <nav class="nav"><a href="../../index.html">返回工具箱</a></nav>
+  </header>
+
+  <main class="container tool-page">
+    <div class="crumb"><a href="../../index.html">工具箱</a> / 图片工具</div>
+    <div class="tool-head">
+      <div>
+        <h1>图片压缩与格式转换</h1>
+        <p>PNG / JPG / WebP 互转，支持质量、缩放与「仅缩小不放大」，全部在浏览器本地完成。</p>
+      </div>
+      <div class="local-note">● 文件不出浏览器</div>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2>1. 选择图片</h2>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="选择或拖放图片">
+          <strong>点击选择图片，或把图片拖到这里</strong>
+          <span>支持多选；支持 PNG / JPG / WebP / GIF / BMP 等浏览器可解码的图片</span>
+        </div>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden />
+        <div id="fileMeta" class="file-meta">尚未选择文件。</div>
+        <div class="btn-row">
+          <button id="clearBtn" class="btn secondary" type="button">清空文件</button>
+        </div>
+        <div id="sourceTableWrap" class="table-wrap" hidden>
+          <table>
+            <thead><tr><th>文件</th><th>类型</th><th>原尺寸</th><th>原大小</th></tr></thead>
+            <tbody id="sourceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>2. 输出参数</h2>
+        <label class="field">
+          <span>目标格式</span>
+          <select id="format">
+            <option value="image/webp">WebP（推荐，支持质量压缩）</option>
+            <option value="image/jpeg">JPG（无透明通道，透明区域填白底）</option>
+            <option value="image/png">PNG（无损，忽略质量）</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>质量 <b id="qualityValue">0.80</b>（PNG 忽略；WebP/JPG 有效）</span>
+          <input id="quality" type="range" min="0.1" max="1" step="0.05" value="0.8" />
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            <span>最大宽度（像素，留空=不限制）</span>
+            <input id="maxWidth" type="number" min="1" step="1" placeholder="例如 1920" />
+          </label>
+          <label class="field">
+            <span>最大高度（像素，留空=不限制）</span>
+            <input id="maxHeight" type="number" min="1" step="1" placeholder="例如 1080" />
+          </label>
+        </div>
+        <label class="field">
+          <span><input id="noUpscale" type="checkbox" checked /> 仅缩小不放大（推荐）</span>
+        </label>
+        <div id="paramHint" class="hint"></div>
+        <div class="btn-row">
+          <button id="runBtn" class="btn" type="button" disabled>开始处理</button>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+          <div id="progressText" class="progress-text">等待开始。</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>3. 处理结果</h2>
+      <div class="grid-2">
+        <div>
+          <div id="resultBox" class="result-box"><div class="result-placeholder">处理后在这里预览。</div></div>
+        </div>
+        <div>
+          <div id="resultInfo" class="hint">尚无结果。</div>
+          <div id="resultTableWrap" class="table-wrap" hidden>
+            <table>
+              <thead><tr><th>文件</th><th>尺寸</th><th>原大小</th><th>处理后</th><th>压缩率</th><th>下载</th></tr></thead>
+              <tbody id="resultTableBody"></tbody>
+            </table>
+          </div>
+          <div class="btn-row">
+            <button id="downloadAllBtn" class="btn secondary" type="button" disabled>全部下载（逐张触发）</button>
+          </div>
+          <div id="log" class="log" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="hint">实现说明：原生 Canvas（createImageBitmap + canvas.toBlob），无 wasm、无外部依赖、无网络请求。若直接以 file:// 打开受限，请用本地静态服务器访问。</p>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

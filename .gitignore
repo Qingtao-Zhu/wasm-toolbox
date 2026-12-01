@@ -1,0 +1,13 @@
+# 本地依赖（页面运行只需要 tools/*/vendor/ 下已托管的引擎文件）
+node_modules/
+
+# 验证脚本生成的临时产物
+tools/ffmpeg/_sample.mp4
+tools/ffmpeg/_sample.webm
+samples/_image_out.*
+samples/_sqlite_out.*
+
+# 系统/编辑器噪声
+.DS_Store
+Thumbs.db
+*.log

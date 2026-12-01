@@ -1,0 +1,19 @@
+{
+  "name": "wasm-toolbox",
+  "version": "1.0.0",
+  "description": "浏览器端本地工具箱：把经典命令行引擎用 WebAssembly 搬进浏览器。文件全程留在本机浏览器处理，不上传服务器。",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@sqlite.org/sqlite-wasm": "^3.54.1-build1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}
